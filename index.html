@@ -2805,9 +2805,9 @@ function gxStop(){try{chStop()}catch(e){}GX.alive=false;ER.alive=false;luStop();
 function gxBest(k,v){let o={};try{o=JSON.parse(localStorage.getItem('gx_best')||'{}')}catch(e){}if(v!=null&&!gmTest()&&v>(o[k]||0)){o[k]=v;try{localStorage.setItem('gx_best',JSON.stringify(o))}catch(e){}lbPush()}return o[k]||0}
 
 /* ===== Games leaderboard (Firebase /gboard/p) ===== */
-const LB_G=[['or','🏃','Orange Rush'],['st','🏗️','Stack Tower'],['ac','✈️','Sky War'],['tc','🎖️','Tank Clash'],['fr','🚀','Flappy Rocket'],['gp','💎','Gem Pop'],['er','🔐','Escape Rooms'],['iq','🧠','Test your IQ'],['mem','🃏','Memory Match']];
+const LB_G=[['or','🏃','Orange Rush'],['st','🏗️','Stack Tower'],['ac','✈️','Sky War'],['tc','🎖️','Tank Clash'],['fr','🚀','Flappy Rocket'],['gp','💎','Gem Pop'],['er','🔐','Escape Rooms'],['mem','🃏','Memory Match']];
 let LB={d:null,t:0,ok:false};
-function lbMine(){let b={},o={};try{o=JSON.parse(localStorage.getItem('gx_best')||'{}')}catch(e){}['or','st','ac','tc','fr','er','iq'].forEach(k=>{if(o[k]>0)b[k]=o[k]});const g=gmBest().gp;if(g&&g.s>0){b.gp=g.s;b.gpt=g.t||0}const m=memBest()[3];if(m&&m.m>0){b.mem=m.m;b.memt=m.t||0}return b}
+function lbMine(){let b={},o={};try{o=JSON.parse(localStorage.getItem('gx_best')||'{}')}catch(e){}['or','st','ac','tc','fr','er'].forEach(k=>{if(o[k]>0)b[k]=o[k]});const g=gmBest().gp;if(g&&g.s>0){b.gp=g.s;b.gpt=g.t||0}const m=memBest()[3];if(m&&m.m>0){b.mem=m.m;b.memt=m.t||0}return b}
 function lbPush(now){if(typeof isTest==='function'&&isTest())return;const n=(socNm()||'').trim();if(!n)return;clearTimeout(LB.t);LB.t=setTimeout(()=>{try{fbp('/gboard/p/'+socDev(),'PUT',{n:n.slice(0,20),t:Date.now(),b:lbMine()}).then(()=>lbLoad()).catch(()=>{})}catch(e){}},now?0:1200)}
 async function lbLoad(){try{const d=await fbp('/gboard/p');LB.d=d||{};LB.ok=true}catch(e){LB.ok=false}lbDraw()}
 function lbInit(){lbDraw();lbPush(true);lbLoad()}
