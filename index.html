@@ -1965,7 +1965,7 @@ const invN=v=>{const n=parseFloat(String(v==null?'':v).replace(/[\u0660-\u0669]/
 /* ===== قارن مع المنافس ===== */
 const CP_DATE='28/11/2026';
 const CP_CO={v:{n:'Vodafone'},e:{n:'e& (اتصالات)'},w:{n:'WE'}};
-const CP_TY={pm:{t:'باقات الصوت + الإنترنت (فاتورة)',o:'Premier'},un:{t:'باقات الوحدات',o:'Mix Unit'},go:{t:'باقات الإنترنت',o:'Business GO'},nt:{t:'إنترنت المكاتب',o:'Office 4G'}};
+const CP_TY={pm:{t:'Voice + Data Plans',o:'Premier'},un:{t:'Units Plans',o:'Mix Unit'},go:{t:'Data Bundles',o:'Business GO'},nt:{t:'Home & Office Router',o:'Smart Office'}};
 const CP_P=[];(function(){
 const A=(co,ty,nm,p,o)=>CP_P.push(Object.assign({co:co,ty:ty,nm:nm,p:p},o||{}));
 const red=[[415,2500,10,0,'اشتراكات ترفيه (Watch it وAnghami وPrime وYango)'],[575,3500,16,1,'4 اشتراكات ترفيه + خصم 20% Qanz'],[980,6000,32,2,'5 اشتراكات من 7 + Talabat Pro · باقتك برا مصر أسبوع/سنة'],[1380,8000,50,3,'6 اشتراكات من 8 + Talabat Pro · برا مصر أسبوعين/سنة'],[2000,10000,85,5,'7 اشتراكات من 8 + Talabat Pro · برا مصر 3 أسابيع/سنة · 10 دقايق دولي'],[3450,11000,200,6,'8 اشتراكات + Talabat Pro · برا مصر 4 أسابيع/سنة · 60 دقيقة دولي']];
@@ -1980,6 +1980,7 @@ red.forEach(r=>A('v','pm','Red Business '+r[0],r[0],{min:r[1],gb:r[2],sh:r[3],x:
 [[10.5,250],[23,750],[37,1400],[58,2500],[92,4250],[120,6000],[190,10500],[300,18000],[450,29000],[600,45000]].forEach(r=>A('e','go','Super Connect '+r[0],r[0],{gb:r[1]/1000}));
 [[15,625],[29,1375],[58,3250],[105,6250],[150,10000],[300,23500],[575,50000]].forEach(r=>A('w','go','WE Business Internet '+r[0],r[0],{gb:r[1]/1000}));
 [[230,40],[375,90],[520,160],[835,260],[1040,350]].forEach(r=>A('e','nt','Mongez Office 4G '+r[0],r[0],{gb:r[1]}));
+[[290,40],[520,135],[830,250],[1270,400]].forEach(r=>A('v','nt','Home Wireless '+r[0],r[0],{gb:r[1]}));
 [[290,40],[460,105],[690,200],[1040,325],[1270,400]].forEach(r=>A('w','nt','WE Business FWA '+r[0],r[0],{gb:r[1]}));
 })();
 const CP={co:'v',ty:'pm',pi:0,oi:0};
@@ -1987,13 +1988,13 @@ function cpOurs(ty){
 if(ty==='pm')return BG_PK.filter(k=>k.k==='pr').map(k=>({nm:'Premier '+k.p,p:k.p,min:k.ma,gb:k.gb,sms:2000,so:BG_SO[k.i],dsl:BG_DSL[k.i],intl:k.intl,x:'خصم Smart Office '+BG_SO[k.i]+' · خصم DSL '+BG_DSL[k.i]+' · CUG 1000 دقيقة'+(k.intl?' · '+k.intl+' دقيقة دولي':'')}));
 if(ty==='un')return BG_PK.filter(k=>k.k==='mu').map(k=>({nm:'Mix Unit '+k.p,p:k.p,u:k.units,mb:Math.round(k.gb*1000),cug:1500,x:'CUG 1500 دقيقة بين خطوط الشركة'}));
 if(ty==='go')return BG_GO.map(x=>({nm:'Business GO '+x[0],p:x[0],gb:x[1]}));
-return BG_O4.map(x=>({nm:'Office 4G '+x[0],p:x[0],gb:x[1]}))}
+return BG_O4.map(x=>({nm:'Smart Office '+x[0],p:x[0],gb:x[1]}))}
 function cpNear(ty,p){const L=cpOurs(ty).sort((a,b)=>a.p-b.p);let lo=null,hi=null;L.forEach(o=>{if(o.p<=p)lo=o;if(o.p>p&&!hi)hi=o});const c=[];const best=(lo&&hi)?(p-lo.p<=hi.p-p?[lo,hi]:[hi,lo]):[lo||hi];best.forEach(x=>x&&c.push(x));return c}
 const cpF=(n,d)=>(+n).toLocaleString('en-US',{maximumFractionDigits:d==null?1:d});
 function cpRows(ty,c,o){
-if(ty==='pm')return [['السعر الشهري (ج)',cpF(c.p,0),cpF(o.p,0)],['الدقائق',cpF(c.min,0),cpF(o.min,0)],['الإنترنت (جيجا)',cpF(c.gb),cpF(o.gb)],['SMS',c.sms?cpF(c.sms,0):'غير مذكور',cpF(o.sms,0)],['مزايا',c.x||'—',o.x||'—']];
-if(ty==='un')return [['السعر الشهري (ج)',cpF(c.p,0),cpF(o.p,0)],['الوحدات',cpF(c.u,0),cpF(o.u,0)],['إنترنت منفصل',c.mb?cpF(c.mb,0)+' ميجا':'ضمن الوحدات',cpF(o.mb,0)+' ميجا'],['دقائق بين خطوط الشركة',c.cug?cpF(c.cug,0):'غير مذكور',cpF(o.cug,0)],['وحدات لكل جنيه',cpF(c.u/c.p),cpF(o.u/o.p)],['مزايا',c.x||'—',o.x||'—']];
-return [['السعر الشهري (ج)',cpF(c.p),cpF(o.p)],['الجيجا',cpF(c.gb),cpF(o.gb)],['سعر الجيجا (ج)',cpF(c.p/c.gb,2),cpF(o.p/o.gb,2)]]}
+if(ty==='pm')return [['Price (EGP/month)',cpF(c.p,0),cpF(o.p,0)],['Minutes',cpF(c.min,0),cpF(o.min,0)],['Internet (GB)',cpF(c.gb),cpF(o.gb)],['SMS',c.sms?cpF(c.sms,0):'Not listed',cpF(o.sms,0)],['Perks',c.x||'—',o.x||'—']];
+if(ty==='un')return [['Price (EGP/month)',cpF(c.p,0),cpF(o.p,0)],['Units',cpF(c.u,0),cpF(o.u,0)],['Separate internet',c.mb?cpF(c.mb,0)+' MB':'Within units',cpF(o.mb,0)+' MB'],['Intra-company min',c.cug?cpF(c.cug,0):'Not listed',cpF(o.cug,0)],['Units per EGP',cpF(c.u/c.p),cpF(o.u/o.p)],['Perks',c.x||'—',o.x||'—']];
+return [['Price (EGP/month)',cpF(c.p),cpF(o.p)],['Quota (GB)',cpF(c.gb),cpF(o.gb)],['Price per GB (EGP)',cpF(c.p/c.gb,2),cpF(o.p/o.gb,2)]]}
 function cpSW(ty,c,o,up,out){const S=[],K=[],R=[];const d=c.p-o.p;
 if(out){K.push('باقة العميل ('+cpF(c.p,0)+' ج) '+(d>0?'أعلى بكتير من أعلى باقة عندنا في الفئة دي':'أقل بكتير من أقل باقة عندنا في الفئة دي')+'، فالمقارنة تقريبية')}
 else if(d>0){S.push('أرخص بـ '+cpF(d,0)+' ج في الشهر ('+Math.round(d/c.p*100)+'%) للخط الواحد');R.push({q:'السعر',a:'«معانا بتوفر '+cpF(d,0)+' ج في الشهر على الخط، يعني '+cpF(d*12,0)+' ج في السنة، وعلى 10 خطوط '+cpF(d*120,0)+' ج في السنة».'})}
@@ -2017,14 +2018,14 @@ const L=pl.filter(p=>p.ty===CP.ty);if(CP.pi>=L.length)CP.pi=0;
 const c=L[CP.pi],cand=cpNear(CP.ty,c.p),o=cand[Math.min(CP.oi,cand.length-1)],other=cand[1]||null;
 const up=cpOurs(CP.ty).filter(x=>x.p>o.p).sort((a,b)=>a.p-b.p)[0]||null,OP=cpOurs(CP.ty),out=c.p>Math.max(...OP.map(x=>x.p))*1.1||c.p<Math.min(...OP.map(x=>x.p))*0.9,sw=cpSW(CP.ty,c,o,up,out);
 const chip=(on,a,t)=>'<button class="cpc'+(on?' on':'')+'" '+a+'>'+t+'</button>',ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div style="opacity:.6">—</div>';
-el('cmv').innerHTML='<style>#cmv .cpc{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 12px;font:700 14px Cairo,Tahoma,sans-serif;margin:0 0 6px 6px;cursor:pointer}#cmv .cpc.on{background:var(--or);color:#fff;border-color:var(--or)}#cmv .cpt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;word-break:break-word}#cmv .cpt th:first-child,#cmv .cpt td:first-child{width:28%}#cmv .cpt th,#cmv .cpt td{padding:7px 5px;border-bottom:1px solid var(--bd);text-align:center}#cmv .cpt td:first-child{text-align:right;opacity:.7}#cmv .cpsw{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cmv .cpsw>div{border-radius:12px;padding:10px;font-size:13.5px}#cmv .cps{background:rgba(30,158,74,.12)}#cmv .cpk{background:rgba(217,48,37,.12)}#cmv .cpsw ul{margin:4px 0 0;padding-inline-start:18px}#cmv .cpsy{background:rgba(255,121,0,.1);border:1px dashed var(--or);border-radius:12px;padding:10px;margin-top:8px;font-size:14px}@media(max-width:380px){#cmv .cpsw{grid-template-columns:1fr}}</style>'
-+'<div class="qbar"><span>⚔️ قارن مع المنافس</span><button class="qx" id="cmh">🏠 الرئيسية</button></div>'
-+'<div class="qz"><label>1) شركة العميل</label><div>'+Object.keys(CP_CO).map(k=>chip(k===CP.co,'data-co="'+k+'"',CP_CO[k].n)).join('')+'</div>'
-+'<label>2) نوع الباقة</label><div>'+tys.map(t=>chip(t===CP.ty,'data-ty="'+t+'"',CP_TY[t].t)).join('')+'</div>'
-+'<label>3) باقة العميل</label><select class="ni" id="cppl">'+L.map((p,i)=>'<option value="'+i+'"'+(i===CP.pi?' selected':'')+'>'+esc(p.nm)+' — '+cpF(p.p)+' ج</option>').join('')+'</select></div>'
-+'<div class="res" style="margin-top:10px"><h4 style="margin:0 0 6px;color:var(--or)">الأقرب عندنا ('+CP_TY[CP.ty].o+')</h4><div>'+cand.map((x,i)=>chip(x===o,'data-oi="'+i+'"',esc(x.nm)+(i===0?' · الأقرب سعرًا':(x.p>c.p?' · لو محتاج أكتر':' · أوفر')))).join('')+'</div>'
-+'<div class="tw"><table class="cpt"><tr><th></th><th>'+esc(CP_CO[CP.co].n)+'<br>'+esc(c.nm)+'</th><th>'+esc(o.nm)+'</th></tr>'+cpRows(CP.ty,c,o).map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table></div></div>'
-+'<div class="res" style="margin-top:10px"><h4 style="margin:0 0 6px;color:var(--or)">نقاط القوة والضعف</h4><div class="cpsw"><div class="cps"><b>💪 معانا</b>'+ul(sw.S)+'</div><div class="cpk"><b>⚠️ علينا</b>'+ul(sw.K)+'</div></div>'
+el('cmv').innerHTML='<style>#cmv{overflow-x:hidden}#cmv .cpc{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 12px;font:700 14px Cairo,Tahoma,sans-serif;margin:0 0 6px 6px;cursor:pointer}#cmv .cpc.on{background:var(--or);color:#fff;border-color:var(--or)}#cmv .cpt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;word-break:break-word}#cmv .cpt th:first-child,#cmv .cpt td:first-child{width:26%;font-size:12px}#cmv .tw{overflow-x:visible}#cmv .cpt td,#cmv .cpt th{overflow-wrap:anywhere;padding-inline:3px}#cmv .cpt th{font-size:12px;line-height:1.35}#cmv .cpt th,#cmv .cpt td{padding:7px 5px;border-bottom:1px solid var(--bd);text-align:center}#cmv .cpt td:first-child{text-align:right;opacity:.7}#cmv .cpsw{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cmv .cpsw>div{border-radius:12px;padding:10px;font-size:13.5px}#cmv .cps{background:rgba(30,158,74,.12)}#cmv .cpk{background:rgba(217,48,37,.12)}#cmv .cpsw ul{margin:4px 0 0;padding-inline-start:18px}#cmv .cpsy{background:rgba(255,121,0,.1);border:1px dashed var(--or);border-radius:12px;padding:10px;margin-top:8px;font-size:14px}@media(max-width:380px){#cmv .cpsw{grid-template-columns:1fr}}</style>'
++'<div class="qbar"><span>⚔️ Competitor Compare</span><button class="qx" id="cmh">🏠 الرئيسية</button></div>'
++'<div class="qz"><label>1) Customer operator</label><div>'+Object.keys(CP_CO).map(k=>chip(k===CP.co,'data-co="'+k+'"',CP_CO[k].n)).join('')+'</div>'
++'<label>2) Plan type</label><div>'+tys.map(t=>chip(t===CP.ty,'data-ty="'+t+'"',CP_TY[t].t)).join('')+'</div>'
++'<label>3) Customer plan</label><select class="ni" id="cppl">'+L.map((p,i)=>'<option value="'+i+'"'+(i===CP.pi?' selected':'')+'>'+esc(p.nm)+' — '+cpF(p.p)+' ج</option>').join('')+'</select></div>'
++'<div class="res" style="margin-top:10px"><h4 style="margin:0 0 6px;color:var(--or)">Closest Orange plan ('+CP_TY[CP.ty].o+')</h4><div>'+cand.map((x,i)=>chip(x===o,'data-oi="'+i+'"',esc(x.nm)+(i===0?' · Closest price':(x.p>c.p?' · Upgrade':' · Lower')))).join('')+'</div>'
++'<div class="tw"><table class="cpt"><tr><th></th><th>'+esc(CP_CO[CP.co].n)+'<br>'+esc(c.nm)+'</th><th>Orange<br>'+esc(o.nm)+'</th></tr>'+cpRows(CP.ty,c,o).map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table></div></div>'
++'<div class="res" style="margin-top:10px"><h4 style="margin:0 0 6px;color:var(--or)">Strengths &amp; Weaknesses</h4><div class="cpsw"><div class="cps"><b>💪 معانا</b>'+ul(sw.S)+'</div><div class="cpk"><b>⚠️ علينا</b>'+ul(sw.K)+'</div></div>'
 +'<h4 style="margin:12px 0 0;color:var(--or)">🗣️ ترد إزاي؟</h4>'+sw.R.map(r=>'<div class="cpsy"><b style="color:var(--or)">'+esc(r.q)+':</b> '+esc(r.a)+'</div>').join('')+'</div>'
 +'<p class="cm">بيانات '+esc(CP_CO[CP.co].n)+' من موقعها الرسمي بتاريخ '+CP_DATE+' وبتتغير، راجع الأسعار قبل ما تقولها للعميل. مقارنة الأسعار قبل الضريبة لو الشركة ما ذكرتش غير كده، وتأكد من الضريبة قبل المقارنة. الردود إرشادية وتتعدل حسب العميل.</p>';
 el('cmh').onclick=home;
