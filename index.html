@@ -1153,10 +1153,10 @@ if(weeklyMode){headUp();puRender()}
 el('qsc').textContent=weeklyMode?scTxt():'الدرجة: '+sc+' / '+(qi+1);
 if(weeklyMode&&wr.length>=3){el('fb').innerHTML='<p class="game-danger">💥 3 أخطاء! التحدي على وشك الانتهاء…</p>';setTimeout(failWeekly,950);return}
 el('fb').innerHTML='<button class="nx" id="nx">'+(qi===qs.length-1?'شوف النتيجة':'التالي')+'</button>';el('nx').onclick=()=>{qi++;qv()}}
-function chips(){el('chips').innerHTML=cs().map(c=>'<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>').join('')}
+function chips(){el('chips').innerHTML=cs().map(c=>'<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>').join('')+(sec==='ob'?'<button class="chip" data-cp="1" style="border-color:var(--or);color:var(--or);font-weight:800">⚔️ قارن مع المنافس</button>':'')}
 function draw(){const q=N(el('q').value.trim());const r=D.filter(d=>(d.g||'ob')===sec&&(cat==='الكل'||d.c===cat)&&(!q||d.x.includes(q)));
 el('list').innerHTML=r.length?r.map(d=>'<div class="card'+(q&&r.length<3?' open':'')+'"><div class="hd"><div><b>'+d.t+'</b><small>'+d.s+'</small></div><span class="ar">◀</span></div><div class="bd">'+d.b+'</div></div>').join(''):'<div class="none">مفيش نتائج مطابقة. جرّب كلمة تانية.</div>'}
-el('chips').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;chips();draw()}};
+el('chips').onclick=e=>{if(e.target.dataset.cp){openCp();return}if(e.target.dataset.c){cat=e.target.dataset.c;chips();draw()}};
 el('list').onclick=e=>{const h=e.target.closest('.hd');if(h)h.parentNode.classList.toggle('open')};
 el('q').oninput=draw;chips();draw();el('introimg').src=document.querySelector('.lg').src;el('go').onclick=()=>openS('ob');el('gs').onclick=()=>openS('ss');el('gc').onclick=openCm;el('gb').onclick=openBill;el('gv').onclick=()=>openVs();el('gt').onclick=()=>openVs('t');el('gst').onclick=openSt;
 el('gts').onclick=openTs;el('gpf').onclick=()=>openPf();
@@ -1933,7 +1933,7 @@ if(t[3]==null&&a[1]==='t')h+='<div class="w">تارجت الأكاونت الج�
 R.innerHTML=h}
 function cmChooseMode(mode){if(mode==='tl'&&!cmTLUnlocked){cmTLGate();return}if(mode!=='inv'&&mode!=='tg'){if(mode!==cmCalc)cmReset();cmCalc=mode}cmMode=mode;cmT='c';cmLast=null;cmUI()}
 function cmTLGate(){el('cmv').innerHTML='<div class="qbar"><span>🔒 Team Leader Commission</span><button class="qx" id="cmh">🏠 الرئيسية</button></div><div class="qz"><div class="rb"><div class="lk">🔐</div><h2>Team Leader</h2><p>Commission access</p></div><label>الرقم السري</label><input class="ni" id="cmtlpw" type="password" inputmode="text" dir="ltr" autocomplete="off" placeholder="Password"><div id="cmtlerr" class="pe"></div><button class="nx" id="cmtlgo" style="width:100%">دخول</button><button class="qx" id="cmtlback" style="width:100%;margin-top:8px">العودة لكوميشن السيلز</button></div>';el('cmh').onclick=home;el('cmtlback').onclick=()=>{cmMode='sales';cmUI()};const go=()=>{if(el('cmtlpw').value==='9325TL'){cmTLUnlocked=true;cmReset();cmCalc='tl';cmMode='tl';cmT='c';cmLast=null;cmUI()}else{el('cmtlerr').textContent='الرقم السري غير صحيح.';el('cmtlpw').value=''}};el('cmtlgo').onclick=go;el('cmtlpw').onkeydown=e=>{if(e.key==='Enter')go()};el('cmtlpw').focus()}
-function cmUI(){if(cmMode==='inv'){invUI();return}if(cmMode==='tg'){tgUI();return}el('cmv').innerHTML='<div class="qbar"><span>💰 حاسبة الكومشن</span><button class="qx" id="cmh">🏠 الرئيسية</button></div>'+cmModesBar()+'<div class="w">'+(cmMode==='tl'?'Team Leader Commission · سعر البوينت 15 قرش لأقل من 80%، و25 قرش لـ 80% أو أعلى.':'Sales Commission · نفس الحاسبة الحالية بدون تغيير.')+'</div><div class="qz"><div class="grid2"><div><label>تارجت الخطوط</label><input class="ni" id="ct" inputmode="numeric" placeholder="0"></div><div><label>الخطوط المباعة</label><input class="ni" id="cl" inputmode="numeric" placeholder="0"></div><div><label>عدد البوينت المباعة</label><input class="ni" id="cp" inputmode="numeric" placeholder="0"></div><div><label>الأيام اللي اشتغلها (تلقائي)</label><input class="ni" id="cd" inputmode="numeric" placeholder="0"></div></div><div id="cdn" class="cm" style="margin-top:8px"></div></div><div class="tb" id="cmcalcTabs"><button data-t="c">الكومشن</button><button data-t="r">المتبقي</button><button data-t="p">Projection</button></div><div id="cr"></div>';
+function cmUI(){if(cmMode==='cp'){cpUI();return}if(cmMode==='inv'){invUI();return}if(cmMode==='tg'){tgUI();return}el('cmv').innerHTML='<div class="qbar"><span>💰 حاسبة الكومشن</span><button class="qx" id="cmh">🏠 الرئيسية</button></div>'+cmModesBar()+'<div class="w">'+(cmMode==='tl'?'Team Leader Commission · سعر البوينت 15 قرش لأقل من 80%، و25 قرش لـ 80% أو أعلى.':'Sales Commission · نفس الحاسبة الحالية بدون تغيير.')+'</div><div class="qz"><div class="grid2"><div><label>تارجت الخطوط</label><input class="ni" id="ct" inputmode="numeric" placeholder="0"></div><div><label>الخطوط المباعة</label><input class="ni" id="cl" inputmode="numeric" placeholder="0"></div><div><label>عدد البوينت المباعة</label><input class="ni" id="cp" inputmode="numeric" placeholder="0"></div><div><label>الأيام اللي اشتغلها (تلقائي)</label><input class="ni" id="cd" inputmode="numeric" placeholder="0"></div></div><div id="cdn" class="cm" style="margin-top:8px"></div></div><div class="tb" id="cmcalcTabs"><button data-t="c">الكومشن</button><button data-t="r">المتبقي</button><button data-t="p">Projection</button></div><div id="cr"></div>';
 document.querySelectorAll('#cmModes button').forEach(b=>{b.classList.toggle('on',b.dataset.mode===cmMode);b.onclick=()=>cmChooseMode(b.dataset.mode)});
 ['t','l','p','d'].forEach(k=>{const i=el('c'+k);i.value=CV[k];i.oninput=()=>{CV[k]=i.value;cmR()}});
 document.querySelectorAll('#cmcalcTabs button').forEach(b=>{b.onclick=()=>{cmT=b.dataset.t;cmLast=null;cmR()}});el('cmh').onclick=home;cmR()}
@@ -1962,6 +1962,77 @@ const INV_FAM=[
 {k:'so',n:'Smart Office',t:[290,375,535,800,1900],data:1}];
 const INV={q:{},d:{},g:'',t8:'8',vat:'14',ret:'5',dev:'10',bc:'',ad:'',nm:'',basis:'act',tab:'calc',sod:'',lk:false};
 const invN=v=>{const n=parseFloat(String(v==null?'':v).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-1776).replace(/[\u066B,]/g,'.').replace(/[^0-9.]/g,''));return isNaN(n)?0:n};
+/* ===== قارن مع المنافس ===== */
+const CP_DATE='28/11/2026';
+const CP_CO={v:{n:'Vodafone'},e:{n:'e& (اتصالات)'},w:{n:'WE'}};
+const CP_TY={pm:{t:'باقات الصوت + الإنترنت (فاتورة)',o:'Premier'},un:{t:'باقات الوحدات',o:'Mix Unit'},go:{t:'باقات الإنترنت',o:'Business GO'},nt:{t:'إنترنت المكاتب',o:'Office 4G'}};
+const CP_P=[];(function(){
+const A=(co,ty,nm,p,o)=>CP_P.push(Object.assign({co:co,ty:ty,nm:nm,p:p},o||{}));
+const red=[[415,2500,10,0,'اشتراكات ترفيه (Watch it وAnghami وPrime وYango)'],[575,3500,16,1,'4 اشتراكات ترفيه + خصم 20% Qanz'],[980,6000,32,2,'5 اشتراكات من 7 + Talabat Pro · باقتك برا مصر أسبوع/سنة'],[1380,8000,50,3,'6 اشتراكات من 8 + Talabat Pro · برا مصر أسبوعين/سنة'],[2000,10000,85,5,'7 اشتراكات من 8 + Talabat Pro · برا مصر 3 أسابيع/سنة · 10 دقايق دولي'],[3450,11000,200,6,'8 اشتراكات + Talabat Pro · برا مصر 4 أسابيع/سنة · 60 دقيقة دولي']];
+red.forEach(r=>A('v','pm','Red Business '+r[0],r[0],{min:r[1],gb:r[2],sh:r[3],x:r[4]}));
+[[350,1500,11,'—'],[525,2500,15,'رومينج إنترنت 1.5GB أسبوع/سنة · خصم VDSL 260'],[700,3500,21,'30 دقيقة دولي · رومينج 10/15 دقيقة · خصم VDSL 260'],[1050,5500,35,'60 دقيقة دولي · رومينج 15/30 دقيقة · خصم VDSL 330'],[1600,8500,60,'60 دقيقة دولي · رومينج 20/45 دقيقة · خصم VDSL 460'],[2000,10000,85,'90 دقيقة دولي · رومينج 30/60 دقيقة · خصم VDSL 460']].forEach(r=>A('e','pm','Emerald Business '+r[0],r[0],{min:r[1],gb:r[2],sms:3000,team:1000,x:r[3]}));
+[[375,5,2250,12,250,1250],[750,10,4750,26.5,500,5000],[1500,20,10000,60,1000,10000],[3000,40,22500,125,2000,25000]].forEach(r=>A('e','pm','Business Pro Team '+r[0],r[0],{min:r[2],gb:r[3],sms:r[4],team:r[5],x:'باقة للفريق: الكوتا تتوزّع على الموظفين لحد '+r[1]+' خط',grp:r[1]}));
+[[80,3000,'Watch it'],[115,5000,'Anghami + Watch it + Yango'],[175,9000,'Anghami + Watch it + Yango']].forEach(r=>A('v','un','Flex Business '+r[0],r[0],{u:r[1],x:r[2]+' · الـ Flex = دقيقة Vodafone أو 5 لأي شبكة أو ميجا أو SMS'}));
+[[80,3100],[115,5200],[175,9000],[230,12500]].forEach(r=>A('e','un','Business Pro '+r[0],r[0],{u:r[1],cug:800,x:'100 ميجا واتساب'}));
+[[37,850],[58,2000],[80,3250],[126,5100],[175,9500]].forEach(r=>A('w','un','WE Business '+r[0],r[0],{u:r[1],cug:1000}));
+[[58,1250,1500,0],[80,2000,2500,0],[175,4000,6000,1000],[345,8000,13000,1500],[520,13000,20000,1500],[780,18000,32000,2000]].forEach(r=>A('w','un','WE Business Value '+r[0],r[0],{u:r[1],mb:r[2],cug:r[3]}));
+[[23,750],[37,1400],[52,2250],[69,3000],[98,4750],[120,6000],[180,10000],[300,18000],[450,29000],[600,45000]].forEach(r=>A('v','go','Plus Business '+r[0],r[0],{gb:r[1]/1000}));
+[[10.5,250],[23,750],[37,1400],[58,2500],[92,4250],[120,6000],[190,10500],[300,18000],[450,29000],[600,45000]].forEach(r=>A('e','go','Super Connect '+r[0],r[0],{gb:r[1]/1000}));
+[[15,625],[29,1375],[58,3250],[105,6250],[150,10000],[300,23500],[575,50000]].forEach(r=>A('w','go','WE Business Internet '+r[0],r[0],{gb:r[1]/1000}));
+[[230,40],[375,90],[520,160],[835,260],[1040,350]].forEach(r=>A('e','nt','Mongez Office 4G '+r[0],r[0],{gb:r[1]}));
+[[290,40],[460,105],[690,200],[1040,325],[1270,400]].forEach(r=>A('w','nt','WE Business FWA '+r[0],r[0],{gb:r[1]}));
+})();
+const CP={co:'v',ty:'pm',pi:0,oi:0};
+function cpOurs(ty){
+if(ty==='pm')return BG_PK.filter(k=>k.k==='pr').map(k=>({nm:'Premier '+k.p,p:k.p,min:k.ma,gb:k.gb,sms:2000,so:BG_SO[k.i],dsl:BG_DSL[k.i],intl:k.intl,x:'خصم Smart Office '+BG_SO[k.i]+' · خصم DSL '+BG_DSL[k.i]+' · CUG 1000 دقيقة'+(k.intl?' · '+k.intl+' دقيقة دولي':'')}));
+if(ty==='un')return BG_PK.filter(k=>k.k==='mu').map(k=>({nm:'Mix Unit '+k.p,p:k.p,u:k.units,mb:Math.round(k.gb*1000),cug:1500,x:'CUG 1500 دقيقة بين خطوط الشركة'}));
+if(ty==='go')return BG_GO.map(x=>({nm:'Business GO '+x[0],p:x[0],gb:x[1]}));
+return BG_O4.map(x=>({nm:'Office 4G '+x[0],p:x[0],gb:x[1]}))}
+function cpNear(ty,p){const L=cpOurs(ty).sort((a,b)=>a.p-b.p);let lo=null,hi=null;L.forEach(o=>{if(o.p<=p)lo=o;if(o.p>p&&!hi)hi=o});const c=[];const best=(lo&&hi)?(p-lo.p<=hi.p-p?[lo,hi]:[hi,lo]):[lo||hi];best.forEach(x=>x&&c.push(x));return c}
+const cpF=(n,d)=>(+n).toLocaleString('en-US',{maximumFractionDigits:d==null?1:d});
+function cpRows(ty,c,o){
+if(ty==='pm')return [['السعر الشهري (ج)',cpF(c.p,0),cpF(o.p,0)],['الدقائق',cpF(c.min,0),cpF(o.min,0)],['الإنترنت (جيجا)',cpF(c.gb),cpF(o.gb)],['SMS',c.sms?cpF(c.sms,0):'غير مذكور',cpF(o.sms,0)],['مزايا',c.x||'—',o.x||'—']];
+if(ty==='un')return [['السعر الشهري (ج)',cpF(c.p,0),cpF(o.p,0)],['الوحدات',cpF(c.u,0),cpF(o.u,0)],['إنترنت منفصل',c.mb?cpF(c.mb,0)+' ميجا':'ضمن الوحدات',cpF(o.mb,0)+' ميجا'],['دقائق بين خطوط الشركة',c.cug?cpF(c.cug,0):'غير مذكور',cpF(o.cug,0)],['وحدات لكل جنيه',cpF(c.u/c.p),cpF(o.u/o.p)],['مزايا',c.x||'—',o.x||'—']];
+return [['السعر الشهري (ج)',cpF(c.p),cpF(o.p)],['الجيجا',cpF(c.gb),cpF(o.gb)],['سعر الجيجا (ج)',cpF(c.p/c.gb,2),cpF(o.p/o.gb,2)]]}
+function cpSW(ty,c,o,up,out){const S=[],K=[],R=[];const d=c.p-o.p;
+if(out){K.push('باقة العميل ('+cpF(c.p,0)+' ج) '+(d>0?'أعلى بكتير من أعلى باقة عندنا في الفئة دي':'أقل بكتير من أقل باقة عندنا في الفئة دي')+'، فالمقارنة تقريبية')}
+else if(d>0){S.push('أرخص بـ '+cpF(d,0)+' ج في الشهر ('+Math.round(d/c.p*100)+'%) للخط الواحد');R.push({q:'السعر',a:'«معانا بتوفر '+cpF(d,0)+' ج في الشهر على الخط، يعني '+cpF(d*12,0)+' ج في السنة، وعلى 10 خطوط '+cpF(d*120,0)+' ج في السنة».'})}
+else if(d<0){K.push('أغلى بـ '+cpF(-d,0)+' ج في الشهر')}
+if(out&&d>0)R.push({q:'باقته أكبر من باقاتنا في الفئة دي',a:'«نبص على احتياجك الفعلي: لو بتستهلك أقل من باقتك نرشحلك '+o.nm+'، ولو محتاج أكتر نعمل أكتر من خط، أو نرشحلك باقة من فئة تانية».'})
+const cmp=(lab,cv,ov,fmt)=>{if(cv==null||ov==null||!cv)return;if(ov>cv)S.push(lab+' أكتر ('+fmt(ov)+' مقابل '+fmt(cv)+')');else if(ov<cv){K.push(lab+' أقل ('+fmt(ov)+' مقابل '+fmt(cv)+')');if(!R.some(r=>r.q==='الدقائق أو الإنترنت أقل'))R.push({q:'الدقائق أو الإنترنت أقل',a:'«المهم الاستهلاك الفعلي مش رقم الباقة. بتستخدم كام دقيقة وكام جيجا في الشهر فعلًا؟»'+(up?' ولو محتاج أكتر فيه '+up.nm+' ('+up.p+' ج).':'')})}};
+if(ty==='pm'){cmp('الدقائق',c.min,o.min,v=>cpF(v,0));cmp('الإنترنت',c.gb,o.gb,v=>cpF(v)+' جيجا');cmp('الـ SMS',c.sms,o.sms,v=>cpF(v,0));
+S.push('خصم '+o.so+' ج على Smart Office وخصم '+o.dsl+' ج على Business DSL مع الباقة');
+if(c.sh>0){K.push('عندهم مشاركة الباقة مع '+c.sh+' فرد، ومفيش share في Premier');R.push({q:'المشاركة',a:'«Premier لكل خط باقته، فكل موظف ليه حصته، ومفيش حد بياخد من حصة التاني».'})}
+if(c.grp)K.push('باقة واحدة لحد '+c.grp+' خط: لازم نقارن بإجمالي الخطوط مش بخط واحد');
+if(/Talabat|اشتراكات/.test(c.x||'')&&o.p>=860)R.push({q:'الترفيه',a:'«معانا Spotify وPrime وTOD في الباقة. إنت محتاج الاشتراكات دي فعلًا ولا بتدفع تمنها من غير ما تستخدمها؟»'})}
+else if(ty==='un'){cmp('الوحدات',c.u,o.u,v=>cpF(v,0));const cu=c.u/c.p,ou=o.u/o.p;if(ou>cu)S.push('وحدات أكتر لكل جنيه');else K.push('وحدات أقل لكل جنيه ('+cpF(ou)+' مقابل '+cpF(cu)+')');if(c.cug&&o.cug>c.cug)S.push('دقائق فريق العمل أكتر ('+cpF(o.cug,0)+' مقابل '+cpF(c.cug,0)+')');
+if(ou<cu)R.push({q:'الوحدات أقل',a:'«الوحدات ماشية على الاستهلاك الفعلي. حاسب كام دقيقة وكام ميجا بتستخدمهم، ولو محتاج أكتر فيه Orange Business Mix وPremier».'});if(c.p>126)K.push('أعلى باقة وحدات عندنا 126 ج، فالأقرب أقل من باقة العميل')}
+else{const cg=c.p/c.gb,og=o.p/o.gb;if(og<cg)S.push('سعر الجيجا أرخص ('+cpF(og,2)+' ج مقابل '+cpF(cg,2)+' ج)');else K.push('سعر الجيجا أعلى ('+cpF(og,2)+' ج مقابل '+cpF(cg,2)+' ج)');
+if(o.gb<c.gb)R.push({q:'الجيجا أقل',a:'«بتستهلك فعلًا كام جيجا في الشهر؟ ولو محتاج أكتر ندّيك الباقة اللي فوقها».'})}
+R.push({q:'افتح بيه الكلام',a:'«كام خط معاك؟ وبتستهلك كام فعلًا في الشهر؟ ومفيش حاجة بتضايقك في باقتك الحالية؟»'});
+return {S:S,K:K,R:R}}
+function cpUI(){
+const pl=CP_P.filter(p=>p.co===CP.co),tys=[...new Set(pl.map(p=>p.ty))];if(tys.indexOf(CP.ty)<0)CP.ty=tys[0];
+const L=pl.filter(p=>p.ty===CP.ty);if(CP.pi>=L.length)CP.pi=0;
+const c=L[CP.pi],cand=cpNear(CP.ty,c.p),o=cand[Math.min(CP.oi,cand.length-1)],other=cand[1]||null;
+const up=cpOurs(CP.ty).filter(x=>x.p>o.p).sort((a,b)=>a.p-b.p)[0]||null,OP=cpOurs(CP.ty),out=c.p>Math.max(...OP.map(x=>x.p))*1.1||c.p<Math.min(...OP.map(x=>x.p))*0.9,sw=cpSW(CP.ty,c,o,up,out);
+const chip=(on,a,t)=>'<button class="cpc'+(on?' on':'')+'" '+a+'>'+t+'</button>',ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div style="opacity:.6">—</div>';
+el('cmv').innerHTML='<style>#cmv .cpc{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 12px;font:700 14px Cairo,Tahoma,sans-serif;margin:0 0 6px 6px;cursor:pointer}#cmv .cpc.on{background:var(--or);color:#fff;border-color:var(--or)}#cmv .cpt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;word-break:break-word}#cmv .cpt th:first-child,#cmv .cpt td:first-child{width:28%}#cmv .cpt th,#cmv .cpt td{padding:7px 5px;border-bottom:1px solid var(--bd);text-align:center}#cmv .cpt td:first-child{text-align:right;opacity:.7}#cmv .cpsw{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cmv .cpsw>div{border-radius:12px;padding:10px;font-size:13.5px}#cmv .cps{background:rgba(30,158,74,.12)}#cmv .cpk{background:rgba(217,48,37,.12)}#cmv .cpsw ul{margin:4px 0 0;padding-inline-start:18px}#cmv .cpsy{background:rgba(255,121,0,.1);border:1px dashed var(--or);border-radius:12px;padding:10px;margin-top:8px;font-size:14px}@media(max-width:380px){#cmv .cpsw{grid-template-columns:1fr}}</style>'
++'<div class="qbar"><span>⚔️ قارن مع المنافس</span><button class="qx" id="cmh">🏠 الرئيسية</button></div>'
++'<div class="qz"><label>1) شركة العميل</label><div>'+Object.keys(CP_CO).map(k=>chip(k===CP.co,'data-co="'+k+'"',CP_CO[k].n)).join('')+'</div>'
++'<label>2) نوع الباقة</label><div>'+tys.map(t=>chip(t===CP.ty,'data-ty="'+t+'"',CP_TY[t].t)).join('')+'</div>'
++'<label>3) باقة العميل</label><select class="ni" id="cppl">'+L.map((p,i)=>'<option value="'+i+'"'+(i===CP.pi?' selected':'')+'>'+esc(p.nm)+' — '+cpF(p.p)+' ج</option>').join('')+'</select></div>'
++'<div class="res" style="margin-top:10px"><h4 style="margin:0 0 6px;color:var(--or)">الأقرب عندنا ('+CP_TY[CP.ty].o+')</h4><div>'+cand.map((x,i)=>chip(x===o,'data-oi="'+i+'"',esc(x.nm)+(i===0?' · الأقرب سعرًا':(x.p>c.p?' · لو محتاج أكتر':' · أوفر')))).join('')+'</div>'
++'<div class="tw"><table class="cpt"><tr><th></th><th>'+esc(CP_CO[CP.co].n)+'<br>'+esc(c.nm)+'</th><th>'+esc(o.nm)+'</th></tr>'+cpRows(CP.ty,c,o).map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table></div></div>'
++'<div class="res" style="margin-top:10px"><h4 style="margin:0 0 6px;color:var(--or)">نقاط القوة والضعف</h4><div class="cpsw"><div class="cps"><b>💪 معانا</b>'+ul(sw.S)+'</div><div class="cpk"><b>⚠️ علينا</b>'+ul(sw.K)+'</div></div>'
++'<h4 style="margin:12px 0 0;color:var(--or)">🗣️ ترد إزاي؟</h4>'+sw.R.map(r=>'<div class="cpsy"><b style="color:var(--or)">'+esc(r.q)+':</b> '+esc(r.a)+'</div>').join('')+'</div>'
++'<p class="cm">بيانات '+esc(CP_CO[CP.co].n)+' من موقعها الرسمي بتاريخ '+CP_DATE+' وبتتغير، راجع الأسعار قبل ما تقولها للعميل. مقارنة الأسعار قبل الضريبة لو الشركة ما ذكرتش غير كده، وتأكد من الضريبة قبل المقارنة. الردود إرشادية وتتعدل حسب العميل.</p>';
+el('cmh').onclick=home;
+document.querySelectorAll('#cmv [data-co]').forEach(b=>b.onclick=()=>{CP.co=b.dataset.co;CP.pi=0;CP.oi=0;cpUI()});
+document.querySelectorAll('#cmv [data-ty]').forEach(b=>b.onclick=()=>{CP.ty=b.dataset.ty;CP.pi=0;CP.oi=0;cpUI()});
+document.querySelectorAll('#cmv [data-oi]').forEach(b=>b.onclick=()=>{CP.oi=+b.dataset.oi;cpUI()});
+el('cppl').onchange=e=>{CP.pi=+e.target.value;CP.oi=0;cpUI()}}
+function openCp(){document.body.classList.add('cmx');el('intro').classList.add('hide');cmMode='cp';cpUI();scrollTo(0,0)}
 function openBill(){document.body.classList.add('cmx');el('intro').classList.add('hide');cmMode='inv';cmT='c';cmLast=null;cmUI();scrollTo(0,0)}
 function cmModesBar(){return '<div class="tb" id="cmModes"><button data-mode="sales">💰 Sales Commission</button><button data-mode="tl">👔 Team Leader Commission 🔒</button><button data-mode="tg">🎯 تارجت الفرع</button></div>'}
 const INVBC={1:15,2:22,3:1,4:8};
