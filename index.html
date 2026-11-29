@@ -1980,15 +1980,15 @@ el('sego').onclick=()=>{const x=seLoad();const bl=id=>String(el(id).value).trim(
 if(o.mon[SE.mon])seMonR()}
 function seMonR(){const o=seLoad(),tg=seTg(o),m=o.mon[SE.mon],B=el('semr');if(!B||!m)return;
 if(!tg.l&&!tg.p&&!tg.a){B.innerHTML='<div class="w">حط تارجتك الأول (فوق) عشان التقييم يشتغل.</div>';return}
-const r=seMonCalc(o,SE.mon,tg,m),ok=r.lOk&&r.pOk&&r.nOk&&r.vOk&&r.cOk;
-let t=seVerdict(ok,ok?'✅ تمام الشهر ده':'⚠️ مقصّر الشهر ده',r.pct);
+const r=seMonCalc(o,SE.mon,tg,m),ok=r.lOk||r.pOk;
+let t=seVerdict(ok,'تقييم الشهر ده',r.pct);
 const row=(l,a,b,g,u)=>seR_(l,seF(a)+' من '+seF(b)+(g?' · تمام':' · ناقص '+seF(b-a)),g);
 t+=row('خطوط أكتف',r.l,tg.l,r.lOk);t+=row('بوينت',r.p,tg.p,r.pOk);t+=row('نيو أكاونت',r.n,tg.a,r.nOk);
 t+=seR_('زيارات',r.V+' (المطلوب '+r.vmin+' إلى '+r.vmax+')'+(r.vOk?' · تمام':' · ناقص '+(r.vmin-r.V)),r.vOk);
 t+=row('مكالمات أكتف',r.C,r.TC,r.cOk);t+=seR_('أيام العمل (22 ناقص الإجازات)',r.D+' يوم');
 if(r.n+r.rj>0)t+=seR_('نسبة الرفض',Math.round(r.rj/(r.n+r.rj)*100)+'%  ('+r.rj+' اترفضت)');
 t+=seR_('اشتغلت في الشهر (محسوبة)',seF(r.H)+' من '+seF(r.D*SE_DH)+' ساعة · '+Math.round(r.H/(r.D*SE_DH)*100)+'%');
-let tip='';if(!ok){if(r.cOk&&!(r.lOk&&r.pOk&&r.nOk))tip='المكالمات تمام لكن النتيجة ناقصة'+(r.n?': كل نيو أكاونت محتاج حوالي '+Math.round(r.C/r.n)+' مكالمة':'')+(r.n+r.rj>0&&r.rj/(r.n+r.rj)>=.25?'، ونسبة الرفض عالية.':'.');else if(!r.cOk)tip='المكالمات هي الناقصة: ناقص '+(r.TC-r.C)+' مكالمة أكتف.';else tip='الناقص في الزيارات.'}else tip='شغل ممتاز، كمّل على نفس المستوى.';
+let tip='';if(!ok){if(r.cOk&&!(r.lOk&&r.pOk&&r.nOk))tip='المكالمات تمام لكن النتيجة ناقصة'+(r.n?': كل نيو أكاونت محتاج حوالي '+Math.round(r.C/r.n)+' مكالمة':'')+(r.n+r.rj>0&&r.rj/(r.n+r.rj)>=.25?'، ونسبة الرفض عالية.':'.');else if(!r.cOk)tip='المكالمات هي الناقصة: ناقص '+(r.TC-r.C)+' مكالمة أكتف.';else tip='الناقص في الزيارات.'}else tip='حققت التارجت، شغل ممتاز.'+(r.vOk?'':' ناقص '+(r.vmin-r.V)+' زيارة.');
 t+='<div class="se-tip">'+tip+'</div><button class="nx" id="sepl" style="width:100%;margin-top:10px">اطلع خطتي للشهر الجديد</button>';
 B.innerHTML='<div class="se-v '+(ok?'se-ok':'se-bad')+'">'+t+'</div>';el('sepl').onclick=()=>{SE.t='p';seUI()}}
 function seWD(){return SE_WDM}
