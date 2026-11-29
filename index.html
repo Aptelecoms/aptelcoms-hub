@@ -1932,7 +1932,8 @@ else{const m=t[4][+a[1]];h='<div class="res"><div class="tgh">'+esc(m[0])+'<smal
 if(t[3]==null&&a[1]==='t')h+='<div class="w">تارجت الأكاونت الجديد للتيم ده مش متسجل لسه.</div>';
 R.innerHTML=h}
 /* ===== قيّم نفسك (Self rating) ===== */
-const SE_K='se_v1',SE_DC=60,SE_DH=7,SE_VD=3,SE_VMIN=30,SE_VMAX=40;
+const SE_K='se_v1',SE_DC=60,SE_DH=6.5,SE_VD=3,SE_VMIN=30,SE_VMAX=40;
+const SE_WDM=22;
 const SE={t:'d',date:'',mon:'',vis:SE_VMIN,wd:0,res:null};
 const SE_MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function seLoad(){try{const o=JSON.parse(localStorage.getItem(SE_K)||'{}');o.days=o.days||{};o.mon=o.mon||{};return o}catch(e){return{days:{},mon:{}}}}
@@ -1941,7 +1942,7 @@ const seN=v=>{v=String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩
 const seF=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:1});
 function seMe(){let s=null;try{s=JSON.parse(localStorage.getItem('tg_sel')||'null')}catch(e){}if(!s||!s.k)return null;const a=String(s.k).split(':');if(a.length<2||a[1]==='t')return null;const t=TG_D[s.br||'c'][+a[0]],m=t&&t[4][+a[1]];return m?{n:m[0],l:m[1],p:m[2],a:m[3]}:null}
 function seTg(o){const m=seMe();if(m)return{n:m.n,l:m.l,p:m.p,a:m.a,auto:true};const g=o.tg||{};return{n:'',l:g.l||0,p:g.p||0,a:g.a||0,auto:false}}
-function seDayCalc(c,v,h){const tc=Math.round(SE_DC*(1-Math.min(1,v/SE_VD))),eq=c+v*(SE_DC/SE_VD),w=c*4/60+v*SE_DH/SE_VD;return{tc,pct:Math.round(eq/SE_DC*100),work:h>0?Math.min(w,h):w,callsOk:c>=tc,hoursOk:h>=SE_DH,ok:c>=tc&&h>=SE_DH&&(c>0||v>0)}}
+function seDayCalc(c,v){const tc=Math.round(SE_DC*(1-Math.min(1,v/SE_VD))),eq=c+v*(SE_DC/SE_VD),w=eq*SE_DH/SE_DC;return{tc,pct:Math.round(eq/SE_DC*100),work:w,callsOk:c>=tc,ok:c>=tc&&(c>0||v>0)}}
 function seR_(l,v,good){return '<div class="se-r"><span>'+l+'</span><b class="'+(good==null?'':good?'se-g':'se-b')+'">'+v+'</b></div>'}
 function seVerdict(ok,txt,pct){return '<div class="se-vh '+(ok?'se-g':'se-b')+'"><span>'+txt+'</span><span>'+pct+'%</span></div>'}
 function seUI(){const o=seLoad(),tg=seTg(o);if(!SE.date)SE.date=invToday();if(!SE.mon)SE.mon=SE.date.slice(0,7);
@@ -1955,25 +1956,26 @@ document.querySelectorAll('#setabs button').forEach(b=>{b.classList.toggle('on',
 if(!tg.auto)['setl','setp','seta'].forEach(id=>{el(id).oninput=()=>{const x=seLoad();x.tg={l:seN(el('setl').value),p:seN(el('setp').value),a:seN(el('seta').value)};seSave(x)}});
 SE.t==='d'?seDayUI():SE.t==='m'?seMonUI():sePlanUI()}
 function seDayUI(){const o=seLoad(),d=o.days[SE.date]||{},R=el('ser');
-R.innerHTML='<div class="qz"><div class="cm" style="margin:0 0 8px">الهدف اليومي: '+SE_DC+' مكالمة أكتف · كل '+SE_VD+' زيارات = يوم عمل كامل · '+SE_DH+' ساعات</div><label>التاريخ</label><input class="ni" id="sedt" type="date" max="'+invToday()+'" value="'+SE.date+'" style="width:100%"><div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div><label>مكالمات أكتف</label><input class="ni" id="sec1" inputmode="numeric" value="'+(d.c!=null?d.c:'')+'" placeholder="0"></div><div><label>زيارات</label><input class="ni" id="sev1" inputmode="numeric" value="'+(d.v!=null?d.v:'')+'" placeholder="0"></div><div><label>ساعات الشغل</label><input class="ni" id="seh1" inputmode="decimal" value="'+(d.h!=null?d.h:'')+'" placeholder="0"></div></div><button class="nx" id="sego" style="width:100%;margin-top:10px">قيّمني</button></div><div id="sedr"></div>';
+R.innerHTML='<div class="qz"><div class="cm" style="margin:0 0 8px">الهدف اليومي: '+SE_DC+' مكالمة أكتف · كل '+SE_VD+' زيارات = يوم عمل كامل · الشغل من 9:30 لـ 5 مع ساعة بريك ('+SE_DH+' ساعة)</div><label>التاريخ</label><input class="ni" id="sedt" type="date" max="'+invToday()+'" value="'+SE.date+'" style="width:100%">'+'<div class="grid2" style="margin-top:8px"><div><label>مكالمات أكتف</label><input class="ni" id="sec1" inputmode="numeric" value="'+(d.c!=null?d.c:'')+'" placeholder="0"></div><div><label>زيارات</label><input class="ni" id="sev1" inputmode="numeric" value="'+(d.v!=null?d.v:'')+'" placeholder="0"></div></div><button class="nx" id="sego" style="width:100%;margin-top:10px">قيّمني</button></div><div id="sedr"></div>';
 el('sedt').onchange=()=>{SE.date=el('sedt').value||invToday();seDayUI()};
-const go=()=>{const c=seN(el('sec1').value),v=seN(el('sev1').value),hh=seN(el('seh1').value),x=seLoad();x.days[SE.date]={c:c,v:v,h:hh};seSave(x);seDayR(c,v,hh)};
-el('sego').onclick=go;if(d.c!=null)seDayR(d.c,d.v||0,d.h||0)}
-function seDayR(c,v,h){const r=seDayCalc(c,v,h),B=el('sedr');if(!B)return;
+const go=()=>{const c=seN(el('sec1').value),v=seN(el('sev1').value),x=seLoad();x.days[SE.date]={c:c,v:v};seSave(x);seDayR(c,v)};
+el('sego').onclick=go;if(d.c!=null)seDayR(d.c,d.v||0)}
+function seDayR(c,v){const r=seDayCalc(c,v),B=el('sedr');if(!B)return;
 let t=seVerdict(r.ok,r.ok?'✅ تمام النهارده':'⚠️ مقصّر النهارده',r.pct);
 t+=seR_('مكالمات أكتف',c+' من '+r.tc+(r.callsOk?' · تمام':' · ناقص '+(r.tc-c)),r.callsOk);
 if(v>0)t+=seR_('زيارات',v+' = '+Math.min(100,Math.round(v/SE_VD*100))+'% من يوم عمل',true);
-t+=seR_('ساعات الشغل',seF(h)+' من '+SE_DH+(r.hoursOk?' · تمام':' · ناقص '+seF(SE_DH-h)),r.hoursOk);
-t+=seR_('شغل فعلي (تقريبًا)',seF(r.work)+' من '+seF(h)+' ساعة'+(h>0?' · '+Math.round(r.work/h*100)+'%':''));
+t+=seR_('اشتغلت النهارده (محسوبة)',seF(r.work)+' من '+SE_DH+' ساعة',r.work>=SE_DH);
 if(!r.callsOk)t+='<div class="se-tip">ناقصك '+(r.tc-c)+' مكالمة أكتف النهارده.</div>';
-t+='<div class="cm" style="margin-top:8px">الحساب: المكالمة حوالي 4 دقايق، والزيارة ثلث يوم عمل ('+seF(SE_DH/SE_VD)+' ساعة). الباقي وقت ضايع أو انتظار.</div>';
+t+='<div class="cm" style="margin-top:8px">الساعات محسوبة من اللي سجلته: اليوم = '+SE_DH+' ساعات = '+SE_DC+' مكالمة = '+SE_VD+' زيارات. يعني المكالمة حوالي '+seF(SE_DH*60/SE_DC)+' دقيقة والزيارة '+seF(SE_DH/SE_VD)+' ساعة.</div>';
 B.innerHTML='<div class="se-v '+(r.ok?'se-ok':'se-bad')+'">'+t+'</div>'}
-function seMonCalc(o,mk,tg,m){let C=0,V=0,H=0,W=0,D=0,TC=0;Object.keys(o.days).forEach(k=>{if(k.slice(0,7)!==mk)return;const x=o.days[k],r=seDayCalc(x.c,x.v,x.h);C+=x.c;V+=x.v;H+=x.h;W+=r.work;TC+=r.tc;D++});
-const l=m.l||0,p=m.p||0,n=m.n||0,rj=m.r||0;return{C:C,V:V,H:H,W:W,D:D,TC:TC,l:l,p:p,n:n,rj:rj,lOk:l>=tg.l,pOk:p>=tg.p,nOk:n>=tg.a,vOk:V>=SE_VMIN,cOk:C>=TC,pct:tg.l?Math.round(l/tg.l*100):0}}
-function seMonUI(){const o=seLoad(),tg=seTg(o),m=o.mon[SE.mon]||{},R=el('ser');
-R.innerHTML='<div class="qz"><label>الشهر</label><input class="ni" id="semo" type="month" value="'+SE.mon+'" style="width:100%"><div class="grid2" style="margin-top:8px"><div><label>خطوط أكتف</label><input class="ni" id="sel1" inputmode="numeric" value="'+(m.l!=null?m.l:'')+'" placeholder="0"></div><div><label>بوينت</label><input class="ni" id="sep1" inputmode="numeric" value="'+(m.p!=null?m.p:'')+'" placeholder="0"></div><div><label>نيو أكاونت اشتغلت</label><input class="ni" id="sen1" inputmode="numeric" value="'+(m.n!=null?m.n:'')+'" placeholder="0"></div><div><label>نيو أكاونت اترفضت</label><input class="ni" id="ser1" inputmode="numeric" value="'+(m.r!=null?m.r:'')+'" placeholder="0"></div></div><div class="cm" style="margin-top:8px">المكالمات والزيارات والساعات بتتجمع لوحدها من تقييماتك اليومية.</div><button class="nx" id="sego" style="width:100%;margin-top:10px">قيّم الشهر</button></div><div id="semr"></div>';
+function seMonCalc(o,mk,tg,m){let aC=0,aV=0;Object.keys(o.days).forEach(k=>{if(k.slice(0,7)!==mk)return;aC+=o.days[k].c;aV+=o.days[k].v});
+const C=m.c!=null?m.c:aC,V=m.v!=null?m.v:aV,py=+mk.slice(0,4),pm=+mk.slice(5,7)-1,lv=m.lv||0,days=Math.max(1,SE_WDM-lv),vmin=Math.round(SE_VMIN*days/SE_WDM),vmax=Math.round(SE_VMAX*days/SE_WDM),TC=Math.max(0,Math.round((days-V/SE_VD)*SE_DC));
+const H=(C+V*(SE_DC/SE_VD))*SE_DH/SE_DC,l=m.l||0,p=m.p||0,n=m.n||0,rj=m.r||0;
+return{C:C,V:V,H:H,D:days,TC:TC,l:l,p:p,n:n,rj:rj,lOk:l>=tg.l,pOk:p>=tg.p,nOk:n>=tg.a,vmin:vmin,vmax:vmax,vOk:V>=vmin,cOk:C>=TC,pct:tg.l?Math.round(l/tg.l*100):0}}
+function seMonUI(){const o=seLoad(),tg=seTg(o),m=o.mon[SE.mon]||{},R=el('ser');let aC=0,aV=0;Object.keys(o.days).forEach(k=>{if(k.slice(0,7)===SE.mon){aC+=o.days[k].c;aV+=o.days[k].v}});
+R.innerHTML='<div class="qz"><label>الشهر</label><input class="ni" id="semo" type="month" value="'+SE.mon+'" style="width:100%"><div class="grid2" style="margin-top:8px"><div><label>خطوط أكتف</label><input class="ni" id="sel1" inputmode="numeric" value="'+(m.l!=null?m.l:'')+'" placeholder="0"></div><div><label>بوينت</label><input class="ni" id="sep1" inputmode="numeric" value="'+(m.p!=null?m.p:'')+'" placeholder="0"></div><div><label>نيو أكاونت اشتغلت</label><input class="ni" id="sen1" inputmode="numeric" value="'+(m.n!=null?m.n:'')+'" placeholder="0"></div><div><label>نيو أكاونت اترفضت</label><input class="ni" id="ser1" inputmode="numeric" value="'+(m.r!=null?m.r:'')+'" placeholder="0"></div><div><label>مكالمات أكتف في الشهر</label><input class="ni" id="sec2" inputmode="numeric" value="'+(m.c!=null?m.c:'')+'" placeholder="'+(aC||'0')+'"></div><div><label>زيارات الشهر</label><input class="ni" id="sev2" inputmode="numeric" value="'+(m.v!=null?m.v:'')+'" placeholder="'+(aV||'0')+'"></div><div><label>أيام إجازة اتخدتها (غير الرسمية)</label><input class="ni" id="sel2" inputmode="numeric" value="'+(m.lv?m.lv:'')+'" placeholder="0"></div></div><div class="cm" style="margin-top:8px">اكتب المكالمات والزيارات بإيدك، أو سيبهم فاضيين وهيتجمعوا من تقييماتك اليومية'+(aC||aV?' (دلوقتي: '+aC+' مكالمة · '+aV+' زيارة)':'')+'.</div><button class="nx" id="sego" style="width:100%;margin-top:10px">قيّم الشهر</button></div><div id="semr"></div>';
 el('semo').onchange=()=>{SE.mon=el('semo').value||SE.mon;seMonUI()};
-el('sego').onclick=()=>{const x=seLoad();x.mon[SE.mon]={l:seN(el('sel1').value),p:seN(el('sep1').value),n:seN(el('sen1').value),r:seN(el('ser1').value)};seSave(x);seMonR()};
+el('sego').onclick=()=>{const x=seLoad();const bl=id=>String(el(id).value).trim()===''?null:seN(el(id).value);x.mon[SE.mon]={l:seN(el('sel1').value),p:seN(el('sep1').value),n:seN(el('sen1').value),r:seN(el('ser1').value),c:bl('sec2'),v:bl('sev2'),lv:seN(el('sel2').value)};seSave(x);seMonR()};
 if(o.mon[SE.mon])seMonR()}
 function seMonR(){const o=seLoad(),tg=seTg(o),m=o.mon[SE.mon],B=el('semr');if(!B||!m)return;
 if(!tg.l&&!tg.p&&!tg.a){B.innerHTML='<div class="w">حط تارجتك الأول (فوق) عشان التقييم يشتغل.</div>';return}
@@ -1981,22 +1983,21 @@ const r=seMonCalc(o,SE.mon,tg,m),ok=r.lOk&&r.pOk&&r.nOk&&r.vOk&&r.cOk;
 let t=seVerdict(ok,ok?'✅ تمام الشهر ده':'⚠️ مقصّر الشهر ده',r.pct);
 const row=(l,a,b,g,u)=>seR_(l,seF(a)+' من '+seF(b)+(g?' · تمام':' · ناقص '+seF(b-a)),g);
 t+=row('خطوط أكتف',r.l,tg.l,r.lOk);t+=row('بوينت',r.p,tg.p,r.pOk);t+=row('نيو أكاونت',r.n,tg.a,r.nOk);
-t+=seR_('زيارات',r.V+' (المطلوب '+SE_VMIN+' إلى '+SE_VMAX+')'+(r.vOk?' · تمام':' · ناقص '+(SE_VMIN-r.V)),r.vOk);
-t+=row('مكالمات أكتف',r.C,r.TC,r.cOk);
+t+=seR_('زيارات',r.V+' (المطلوب '+r.vmin+' إلى '+r.vmax+')'+(r.vOk?' · تمام':' · ناقص '+(r.vmin-r.V)),r.vOk);
+t+=row('مكالمات أكتف',r.C,r.TC,r.cOk);t+=seR_('أيام العمل (22 ناقص الإجازات)',r.D+' يوم');
 if(r.n+r.rj>0)t+=seR_('نسبة الرفض',Math.round(r.rj/(r.n+r.rj)*100)+'%  ('+r.rj+' اترفضت)');
-t+=seR_('ساعات الشغل',seF(r.H)+' ساعة في '+r.D+' يوم');
-t+=seR_('شغل فعلي (تقريبًا)',seF(r.W)+' من '+seF(r.H)+' ساعة'+(r.H>0?' · '+Math.round(r.W/r.H*100)+'%':''));
+t+=seR_('اشتغلت في الشهر (محسوبة)',seF(r.H)+' من '+seF(r.D*SE_DH)+' ساعة · '+Math.round(r.H/(r.D*SE_DH)*100)+'%');
 let tip='';if(!ok){if(r.cOk&&!(r.lOk&&r.pOk&&r.nOk))tip='المكالمات تمام لكن النتيجة ناقصة'+(r.n?': كل نيو أكاونت محتاج حوالي '+Math.round(r.C/r.n)+' مكالمة':'')+(r.n+r.rj>0&&r.rj/(r.n+r.rj)>=.25?'، ونسبة الرفض عالية.':'.');else if(!r.cOk)tip='المكالمات هي الناقصة: ناقص '+(r.TC-r.C)+' مكالمة أكتف.';else tip='الناقص في الزيارات.'}else tip='شغل ممتاز، كمّل على نفس المستوى.';
 t+='<div class="se-tip">'+tip+'</div><button class="nx" id="sepl" style="width:100%;margin-top:10px">اطلع خطتي للشهر الجديد</button>';
 B.innerHTML='<div class="se-v '+(ok?'se-ok':'se-bad')+'">'+t+'</div>';el('sepl').onclick=()=>{SE.t='p';seUI()}}
-function seWD(y,mi){let n=0,d=new Date(y,mi+1,0).getDate();for(let i=1;i<=d;i++)if(new Date(y,mi,i).getDay()!==5)n++;return n}
+function seWD(){return SE_WDM}
 function seSplit(t,k){const b=Math.floor(t/k),r=t-b*k;return Array.from({length:k},(_,i)=>b+(i>=k-r?1:0))}
 function sePlanData(o){const tg=seTg(o),p=SE.mon.split('-'),ny=+p[0]+(+p[1]===12?1:0),nm=+p[1]%12;
-const wd=SE.wd||seWD(ny,nm),vis=SE.vis||SE_VMIN,W=4,wdW=seSplit(wd,W),vW=seSplit(vis,W),lW=seSplit(tg.l,W),pW=seSplit(tg.p,W),aW=seSplit(tg.a,W);
+const wd=SE.wd||SE_WDM,vis=SE.vis!=null&&SE.vis!==SE_VMIN?SE.vis:Math.round(SE_VMIN*wd/SE_WDM),W=4,wdW=seSplit(wd,W),vW=seSplit(vis,W),lW=seSplit(tg.l,W),pW=seSplit(tg.p,W),aW=seSplit(tg.a,W);
 return{tg:tg,key:ny+'-'+String(nm+1).padStart(2,'0'),name:SE_MN[nm]+' '+ny,wd:wd,vis:vis,weeks:wdW.map((d,i)=>({w:i+1,c:Math.max(0,Math.round((d-vW[i]/SE_VD)*SE_DC)),v:vW[i],l:lW[i],p:pW[i],a:aW[i]}))}}
 function sePlanUI(){const o=seLoad(),R=el('ser'),D=sePlanData(o);
 if(!D.tg.l&&!D.tg.p&&!D.tg.a){R.innerHTML='<div class="w">حط تارجتك الأول (فوق) عشان الخطة تتعمل.</div>';return}
-R.innerHTML='<div class="qz"><div style="font-weight:700;margin-bottom:6px">خطتك لشهر '+D.name+'</div><div class="grid2"><div><label>أيام العمل</label><input class="ni" id="sewd" inputmode="numeric" value="'+D.wd+'"></div><div><label>زيارات الشهر ('+SE_VMIN+' - '+SE_VMAX+')</label><input class="ni" id="sevs" inputmode="numeric" value="'+D.vis+'"></div></div><div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div class="tgs"><small>خطوط</small><b>'+D.tg.l+'</b></div><div class="tgs"><small>بوينت</small><b>'+Number(D.tg.p).toLocaleString('en-US')+'</b></div><div class="tgs"><small>أكاونت جديد</small><b>'+D.tg.a+'</b></div></div><table class="se-t" style="margin-top:10px"><tr><th>الأسبوع</th><th>مكالمات</th><th>زيارات</th><th>خطوط</th><th>بوينت</th><th>أكاونت</th></tr>'+D.weeks.map(w=>'<tr><td>'+w.w+'</td><td>'+w.c+'</td><td>'+w.v+'</td><td>'+w.l+'</td><td>'+Number(w.p).toLocaleString('en-US')+'</td><td>'+w.a+'</td></tr>').join('')+'</table><div class="cm" style="margin-top:8px">المكالمات أكتف، وكل '+SE_VD+' زيارات بيشيلوا يوم من هدف المكالمات. أيام العمل محسوبة من غير الجمعة.</div></div><canvas id="sec" width="720" height="900"></canvas><div class="grid2" style="margin-top:8px"><button class="nx" id="sedl">📥 حمّل كصورة</button><button class="qx" id="sesh">📤 مشاركة</button></div>';
+R.innerHTML='<div class="qz"><div style="font-weight:700;margin-bottom:6px">خطتك لشهر '+D.name+'</div><div class="grid2"><div><label>أيام العمل</label><input class="ni" id="sewd" inputmode="numeric" value="'+D.wd+'"></div><div><label>زيارات الشهر ('+SE_VMIN+' - '+SE_VMAX+')</label><input class="ni" id="sevs" inputmode="numeric" value="'+D.vis+'"></div></div><div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div class="tgs"><small>خطوط</small><b>'+D.tg.l+'</b></div><div class="tgs"><small>بوينت</small><b>'+Number(D.tg.p).toLocaleString('en-US')+'</b></div><div class="tgs"><small>أكاونت جديد</small><b>'+D.tg.a+'</b></div></div><table class="se-t" style="margin-top:10px"><tr><th>الأسبوع</th><th>مكالمات</th><th>زيارات</th><th>خطوط</th><th>بوينت</th><th>أكاونت</th></tr>'+D.weeks.map(w=>'<tr><td>'+w.w+'</td><td>'+w.c+'</td><td>'+w.v+'</td><td>'+w.l+'</td><td>'+Number(w.p).toLocaleString('en-US')+'</td><td>'+w.a+'</td></tr>').join('')+'</table><div class="cm" style="margin-top:8px">المكالمات أكتف، وكل '+SE_VD+' زيارات بيشيلوا يوم من هدف المكالمات. الشهر محسوب 22 يوم عمل.</div></div><canvas id="sec" width="720" height="900"></canvas><div class="grid2" style="margin-top:8px"><button class="nx" id="sedl">📥 حمّل كصورة</button><button class="qx" id="sesh">📤 مشاركة</button></div>';
 el('sewd').onchange=()=>{SE.wd=Math.max(1,seN(el('sewd').value));sePlanUI()};el('sevs').onchange=()=>{SE.vis=Math.max(0,seN(el('sevs').value));sePlanUI()};
 sePlanImg(D);el('sedl').onclick=()=>seSavePng(D);el('sesh').onclick=()=>seSharePng(D)}
 function sePlanImg(D){const c=el('sec');if(!c)return;const x=c.getContext('2d'),W=720;x.clearRect(0,0,W,900);x.direction='rtl';
