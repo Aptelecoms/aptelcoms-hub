@@ -1428,7 +1428,7 @@ let VS_T='f',VS_BK='';
 function openVs(t){VS_BK='';VS_PL='';VS_ST='';VS_PRE=null;VS_T=t==='t'?'t':'r';document.body.classList.add('vsx');el('intro').classList.add('hide');vsShell();scrollTo(0,0)}
 function openTs(){tsGate(openTs0)} function openTs0(){VS_BK='';VS_PL='';VS_ST='';VS_PRE=null;VS_T='s';document.body.classList.add('vsx');el('intro').classList.add('hide');vsShell();scrollTo(0,0)}
 function vsShell(){el('vsv').innerHTML='<div class="qbar"><span id="vst">📋 Reporting</span><span><button class="qx" id="vsbk" type="button" style="display:none">↩️ To Do</button> <button class="qx" id="vsh">🏠 الرئيسية</button></span></div><div id="vsp"></div>';el('vsh').onclick=home;el('vsbk').onclick=()=>vsTab('t');vsTab(VS_T)}
-function vsTab(t){VS_T=t;const vt=el('vst');if(vt)vt.textContent=t==='t'?'⏰ To Do List':t==='s'?'📞 Telesales':'📋 Reporting';const bk=el('vsbk');if(bk)bk.style.display=(VS_BK==='t'&&t==='r')?'':'none';document.body.classList.toggle('dshx',t==='d'||t==='s');if(t==='r'){DR_ED=null;DR_AC='New';DR_WY='Visit';drUI()}else if(t==='t')tdUI();else if(t==='d')dshUI();else if(t==='s')tsUI();else vsUI()}
+function vsTab(t){VS_T=t;const vt=el('vst');if(vt)vt.textContent=t==='t'?'⏰ To Do List':t==='s'?'📞 Telesales':'📋 Reporting';const bk=el('vsbk');if(bk)bk.style.display=(VS_BK==='t'&&t==='r')?'':'none';document.body.classList.toggle('dshx',t==='d'||t==='s');if(t==='r'){DR_ED=null;DR_AC='New';DR_WY='Visit';drUI()}else if(t==='t')tdUI();else if(t==='d')dshUI();else if(t==='g')mgUI();else if(t==='s')tsUI();else vsUI()}
 let VS_R=600,VS_PL='',VS_PRE=null,VS_CAT='all',VS_ST='';
 const VS_C=[['🔎','الكل','all'],['🏢','شركات ومكاتب','office'],['🏭','مصانع','factory'],['🏥','عيادات ومراكز طبية','health'],['🍽️','مطاعم وكافيهات','food'],['🛍️','محلات تجارية','shop'],['🏫','مدارس وحضانات','school'],['🏨','فنادق','hotel'],['🔧','ورش ومخازن','workshop'],['💊','صيدليات','pharmacy']];
 const VS_ZR={300:18,600:17,1000:16,2000:15,5000:13,10000:12,20000:11};
@@ -1493,9 +1493,9 @@ function openDr(){openVs('r')}
 function drAnVis(){const w=el('dranw');if(!w)return;const ex=DR_AC==='Existing';w.style.display=ex?'':'none';if(!ex)el('dran').value=''}
 function drSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 function drUI(){
-el('vsp').innerHTML='<div id="drv">'+'<div class="vtabs"><button class="on" type="button">📝 تسجيلاتي</button><button type="button" id="drdb">📊 Dashboard</button></div>'+
+el('vsp').innerHTML='<div id="drv">'+'<div class="vtabs"><button class="on" type="button">📝 تسجيلاتي</button><button type="button" id="drdb">📊 Dashboard</button><button type="button" id="drmgb">👔 المدير</button></div>'+
 '<div class="qz"><h3 id="drft" style="margin-top:0">➕ New entry</h3>'+
-'<label>Sales Name</label><input class="ni" id="drs" autocomplete="name" placeholder="اسمك">'+
+'<label>Sales Name</label><input class="ni" id="drs" autocomplete="name" placeholder="اسمك">'+'<label>اسم المدير *</label><select class="ni" id="drmg"><option value="">اختار اسم مديرك</option>'+WEEKLY_MANAGERS.map(n=>'<option value="'+n+'">'+n+'</option>').join('')+'</select>'+
 '<label>Account</label><div class="vch" id="drac"><button data-v="New">New</button><button data-v="Existing">Existing</button></div>'+
 '<div id="dranw" style="display:none"><label>Account Number</label><input class="ni" id="dran" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="40"></div>'+
 '<label>Company Name *</label><input class="ni" id="drc" placeholder="اسم الشركة">'+
@@ -1510,12 +1510,40 @@ el('vsp').innerHTML='<div id="drv">'+'<div class="vtabs"><button class="on" type
 '<div class="vrow"><button class="nx" id="drxl" style="flex:1">⬇️ Download Excel</button></div><div class="cm" id="drxm" style="margin-top:8px"></div>'+
 '<div class="vrow" style="margin-top:12px"><button class="qx" id="drcr" type="button" style="flex:1">☁️ استرجاع تسجيلاتي من السيرفر</button></div><div class="cm" id="drcs" style="margin-top:6px"></div><div id="drfb2"></div></div></div>';
 try{el('drs').value=localStorage.getItem(DR_N)||''}catch(e){}
+try{el('drmg').value=localStorage.getItem('dr_mgr')||''}catch(e){}el('drmg').onchange=()=>{try{localStorage.setItem('dr_mgr',el('drmg').value)}catch(x){}drMgApply()};drMgApply();
 document.querySelectorAll('#drac button').forEach(b=>b.onclick=()=>{DR_AC=b.dataset.v;drSeg('drac',DR_AC);drAnVis()});
 document.querySelectorAll('#drw button').forEach(b=>b.onclick=()=>{DR_WY=b.dataset.v;drSeg('drw',DR_WY)});
 el('drq').value=DR_Q;el('drq').oninput=()=>{DR_Q=el('drq').value;drList()};el('drper').value=DR_P;el('drper').onchange=()=>{DR_P=el('drper').value;drList()};
 el('drsv').onclick=drSubmit;el('drfc').onclick=()=>{el('drfd').value='';el('drfu').value=''};el('drcx').onclick=()=>{DR_ED=null;drForm()};
 el('drxl').onclick=()=>drExport();
 drForm();drPre();drList();drBkInit()}
+function drMgApply(){let m='';try{m=localStorage.getItem('dr_mgr')||''}catch(e){}if(!m)return;const a=drLoad();let ch=false;a.forEach(x=>{if(x.mg!==m){x.mg=m;ch=true}});if(ch)drSave(a)}
+let MG={p:'week',rows:null,busy:false,err:'',m:'',lab:''};
+function mgFrom(p){const n=new Date();if(p==='today')return drToday();if(p==='week')return drIso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-6));return drIso(new Date(n.getFullYear(),n.getMonth(),1))}
+function mgUI(){let m='',c='';try{m=localStorage.getItem('dr_mgr')||'';c=localStorage.getItem('dr_mgc')||''}catch(e){}MG.rows=null;MG.err='';
+el('vsp').innerHTML='<div id="mgv"><div class="vtabs"><button type="button" id="mgb1">📝 تسجيلاتي</button><button type="button" id="mgb2">📊 Dashboard</button><button class="on" type="button">👔 المدير</button></div>'+
+'<div class="qz"><h3 style="margin-top:0">👔 ريبورت فريقي</h3><label>اسم المدير</label><select class="ni" id="mgn"><option value="">اختار اسمك</option>'+WEEKLY_MANAGERS.map(n=>'<option value="'+n+'"'+(n===m?' selected':'')+'>'+n+'</option>').join('')+'</select>'+
+'<label>كود المدير (6 أرقام)</label><input class="ni" id="mgc" type="password" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" placeholder="••••••" value="'+drE(c)+'">'+
+'<label>الفترة</label><div class="vch" id="mgp"><button data-v="today">النهارده</button><button data-v="week">آخر 7 أيام</button><button data-v="month">الشهر</button></div>'+
+'<div id="mger" class="pe"></div><div class="vrow"><button class="nx" id="mgg" style="flex:1">عرض الفريق</button></div></div><div id="mgr"></div></div>';
+el('mgb1').onclick=()=>vsTab('r');el('mgb2').onclick=()=>vsTab('d');drSeg('mgp',MG.p);
+document.querySelectorAll('#mgp button').forEach(b=>b.onclick=()=>{MG.p=b.dataset.v;drSeg('mgp',MG.p)});el('mgg').onclick=mgLoad}
+async function mgLoad(){if(MG.busy)return;const m=el('mgn').value,c=el('mgc').value.trim(),e=el('mger');e.style.color='';
+if(!m){e.textContent='اختار اسمك من القايمة.';return}if(!/^\d{6}$/.test(c)){e.textContent='الكود 6 أرقام.';return}
+e.textContent='';MG.busy=true;el('mgg').disabled=true;el('mgr').innerHTML='<div class="cm" style="margin:12px 0">⏳ جاري تحميل تسجيلات الفريق…</div>';
+try{const j=await drApi({action:'dr_team',manager:m,code:c,from:mgFrom(MG.p)});
+if(j&&j.ok){try{localStorage.setItem('dr_mgc',c);localStorage.setItem('dr_mgr',m)}catch(x){}MG.m=m;MG.rows=(j.entries||[]).map(x=>Object.assign({},x));MG.lab={today:'Today',week:'Last 7 days',month:'This month'}[MG.p];mgDraw()}
+else{el('mgr').innerHTML='';e.textContent=j&&j.error==='bad_code'?'الكود غلط.':j&&j.error==='locked'?'اتقفل 15 دقيقة بعد 5 محاولات غلط. جرّب بعدين.':j&&j.error==='bad_auth'?'السيرفر رفض الطلب (كلمة سر الموقع).':j&&j.error==='bad_manager'?'الاسم ده مش مسجّل كمدير.':'السيرفر محتاج تحديث (ابلغ الأدمن).'}}
+catch(x){el('mgr').innerHTML='';e.textContent='مفيش اتصال. جرّب تاني.'}
+finally{MG.busy=false;if(el('mgg'))el('mgg').disabled=false}}
+function mgDraw(){const R=MG.rows||[],h=el('mgr');if(!h)return;if(!R.length){h.innerHTML='<div class="qz"><div class="cm">مفيش تسجيلات للفريق في الفترة دي.</div></div>';return}
+const by=new Map();R.forEach(x=>{const k=drNorm(x.sn||'')||'?';let o=by.get(k);if(!o){o={n:x.sn||'—',c:0,v:0};by.set(k,o)}if(x.wy==='Call')o.c++;else o.v++});
+const L=[...by.values()].sort((a,b)=>(b.c+b.v)-(a.c+a.v)),C=L.reduce((a,o)=>a+o.c,0),V=L.reduce((a,o)=>a+o.v,0);
+h.innerHTML='<div class="qz"><h3 style="margin-top:0">الفريق · '+L.length+' مندوب <small style="color:var(--mut);font-weight:600">('+MG.lab+')</small></h3><div class="kg"><div class="kc"><small>تسجيل</small><b>'+R.length+'</b></div><div class="kc"><small>مكالمة</small><b>'+C+'</b></div><div class="kc"><small>زيارة</small><b>'+V+'</b></div></div>'+
+tb(['المندوب','مكالمات','زيارات'],L.map(o=>[drE(o.n),o.c,o.v]))+'<div class="vrow" style="margin-top:10px"><button class="nx" id="mgx" style="flex:1">⬇️ تحميل ريبورت الفريق (Excel)</button></div><div class="cm" id="mgxm" style="margin-top:8px"></div></div>';el('mgx').onclick=mgExport}
+function mgExport(){const R=(MG.rows||[]).slice().sort((a,b)=>String(a.sn||'').localeCompare(String(b.sn||''))||(a.ts||0)-(b.ts||0));if(!R.length)return;
+const blob=drBuild(R,'Team - '+MG.m,MG.lab),name='Team_Report_'+MG.p+'_'+drToday()+'.xlsx',a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+el('mgxm').textContent='✅ اتحمّل: '+name+' ('+R.length+' تسجيل). ابعته من تطبيق الواتساب أو الإيميل.'}
 function drPre(){if(!VS_PRE)return;const p=VS_PRE;VS_PRE=null;el('drc').value=p.co;el('drm').value=p.mb;el('dra').value=p.ar;el('drfb').value=p.fb||'';const e=el('drer');e.style.color='var(--mut)';e.textContent='📥 اتجابت بيانات الشركة من Nearby. أضف CP Name وFeedback واضغط Save.'}
 function drForm(r){const ed=!!r;DR_ED=ed?r.id:null;DR_AC=ed?r.ac:'New';DR_WY=ed?r.wy:'Visit';
 el('drft').textContent=ed?'✏️ Edit entry':'➕ New entry';el('dran').value=ed?(r.an||''):'';el('drc').value=ed?r.co:'';el('drp').value=ed?r.cp:'';el('drm').value=ed?r.mb:'';el('dra').value=ed?r.ar:'';el('drfb').value=ed?r.fb:'';el('drfd').value=ed?(r.fd||''):'';el('drfu').value=ed?(r.ft||''):'';
@@ -1525,11 +1553,12 @@ el('drdt').textContent='📅 Date: '+drFmt(ed?r.d:drToday())+' (تلقائي)';e
 function drSubmit(){const g=i=>el(i).value.trim(),e=el('drer');e.style.color='';
 const sn=g('drs'),co=g('drc'),mb=drDig(g('drm')).replace(/\s+/g,' ').trim(),an=DR_AC==='Existing'?drDig(g('dran')).replace(/\s+/g,''):'';
 if(!sn){e.textContent='اكتب اسمك في Sales Name.';return}
+if(!el('drmg').value){e.textContent='اختار اسم مديرك من القايمة.';return}
 if(!co){e.textContent='اكتب اسم الشركة (Company Name).';return}
 if(mb&&!/^\+?[0-9 ()\-]{6,20}$/.test(mb)){e.textContent='رقم الموبايل مش مظبوط.';return}
 if(an&&!/^[0-9A-Za-z.\-_\/]{1,40}$/.test(an)){e.textContent='Account Number: أرقام أو حروف إنجليزي ونقطة بس (من غير مسافات أو رموز غريبة).';return}
 let fd=el('drfd').value,ft=el('drfu').value;if(ft&&!fd)fd=drToday();if(fd&&!ft)ft='09:00';
-const a=drLoad(),rec={ac:DR_AC,an:an,co:co,cp:g('drp'),mb:mb,ar:g('dra'),wy:DR_WY,fb:g('drfb'),sn:sn,fd:fd,ft:ft};
+const a=drLoad(),rec={ac:DR_AC,an:an,co:co,cp:g('drp'),mb:mb,ar:g('dra'),wy:DR_WY,fb:g('drfb'),sn:sn,fd:fd,ft:ft,mg:el('drmg').value};
 if(DR_ED){const i=a.findIndex(x=>x.id===DR_ED);if(i>=0){if(a[i].fd!==fd||a[i].ft!==ft){rec.fx=0;rec.fl=''}a[i]=Object.assign(a[i],rec)}else{rec.id=DR_ED;rec.ts=Date.now();rec.d=drToday();a.push(rec)}}
 else{rec.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);rec.ts=Date.now();rec.d=drToday();rec.fx=0;a.push(rec)}
 if(!drSave(a)){e.textContent='مش قادر أحفظ على الجهاز (المساحة ممتلئة أو التصفح الخاص).';return}
@@ -1703,7 +1732,7 @@ if(!o.err&&o.add){DR_DIRTY=false;drLS(DR_ABS,drSig(drLoad()));drList();try{tdBad
 r.onerror=()=>drToast('❌ ما قدرتش أقرا الملف.');r.readAsText(f)}
 async function drPersist(){let ok=false;const can=!!(navigator.storage&&navigator.storage.persist);try{if(can){ok=await navigator.storage.persisted();if(!ok)ok=await navigator.storage.persist()}}catch(e){}
 const e=el('drps');if(e)e.textContent=can?(ok?'🛡️ المتصفح مأمّن التخزين ضد المسح التلقائي.':'⚠️ المتصفح لسه مأمّنش التخزين. ثبّت التطبيق على الشاشة الرئيسية، وخلّي النسخة الاحتياطية شغالة.'):'';return ok}
-function drBkInit(){if(el('drdb'))el('drdb').onclick=()=>vsTab('d');if(el('drcr'))el('drcr').onclick=drCloudRestore;drCloudStatus();drCloudSoon();drPersist()}
+function drBkInit(){if(el('drdb'))el('drdb').onclick=()=>vsTab('d');if(el('drmgb'))el('drmgb').onclick=()=>vsTab('g');if(el('drcr'))el('drcr').onclick=drCloudRestore;drCloudStatus();drCloudSoon();drPersist()}
 /* ===== Daily Report: cloud copy on the Google Sheet (survives any device wipe) ===== */
 var DR_SYN='dr_syn',DR_DQ='dr_dq',DR_CLT='dr_ct',DR_SYB=false,DR_SYT=0,DR_SYE='',DR_SRV=null,DR_SRVT=0;
 function drJget(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
@@ -1750,7 +1779,7 @@ drLoad().forEach(x=>{if(m[x.id]===undefined&&x.d){rows.push({d:x.d,n:(x.sn||drLS
 return rows.filter(r=>r.n)}
 function dshAgg(rows,from,to){const by={};rows.forEach(r=>{if(r.d<from||r.d>to)return;const k=r.n.toLowerCase().replace(/\s+/g,' ');const a=by[k]||(by[k]={n:r.n,c:0,v:0});a.c+=r.c;a.v+=r.v;a.n=r.n});return Object.keys(by).map(k=>by[k])}
 function dshSum(rows,from,to){let c=0,v=0;rows.forEach(r=>{if(r.d>=from&&r.d<=to){c+=r.c;v+=r.v}});return{c:c,v:v}}
-function dshUI(){el('vsp').innerHTML='<div id="dshv"><div class="vtabs"><button type="button" id="dsbk">📝 تسجيلاتي</button><button class="on" type="button">📊 Dashboard</button></div><div class="cm" id="dshm" style="margin:14px 0">⏳ جاري تحميل الأرقام…</div><div id="dshb"></div></div>';el('dsbk').onclick=()=>vsTab('r');
+function dshUI(){el('vsp').innerHTML='<div id="dshv"><div class="vtabs"><button type="button" id="dsbk">📝 تسجيلاتي</button><button class="on" type="button">📊 Dashboard</button><button type="button" id="dsmg">👔 المدير</button></div><div class="cm" id="dshm" style="margin:14px 0">⏳ جاري تحميل الأرقام…</div><div id="dshb"></div></div>';el('dsbk').onclick=()=>vsTab('r');el('dsmg').onclick=()=>vsTab('g');
 if(DSH.rows)dshDraw();dshLoad()}
 async function dshLoad(){if(DSH.busy)return;if(DR_SRV===false&&!DSH.rows){DSH.err='الأرقام الإجمالية لسه مش متاحة.';if(el('dshb'))dshDraw();return}DSH.busy=true;DSH.err='';try{const j=await drApi({action:'dr_stats'});if(j&&j.ok)DSH.rows=j.rows||[];else DSH.err=(j&&j.error==='bad_auth')?'السيرفر رفض الطلب (كلمة سر الموقع).':'الأرقام الإجمالية لسه مش متاحة.'}catch(e){DSH.err='مفيش اتصال بالسيرفر.'}DSH.busy=false;if(el('dshb'))dshDraw()}
 function dshDraw(){const box=el('dshb'),mm=el('dshm');if(!box)return;if(DSH.err&&!DSH.rows){mm.textContent='⚠️ '+DSH.err;box.innerHTML='';return}
