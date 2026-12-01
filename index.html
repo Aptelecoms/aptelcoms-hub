@@ -2505,7 +2505,7 @@ function gmTSd(){const m=new Map(),all={A:new Set(),H:new Set(),R:new Set()};let
 GMD.recs.forEach(x=>{if(x.st==='O')return;const k=x.ts?N(x.ts).replace(/\s+/g,' ').trim():'';if(!k||k==='scanned'){if(!x.mg)ex++;return}
 let t=m.get(k);if(!t){t={name:x.ts,A:new Set(),H:new Set(),R:new Set()};m.set(k,t)}
 if(x.nw){t[x.st].add(x.cu);all[x.st].add(x.cu)}});
-const u=(...s)=>new Set(s.flatMap(z=>[...z])).size,L=[...m.values()].sort((a,b)=>u(b.A,b.H,b.R)-u(a.A,a.H,a.R));
+const u=(...s)=>new Set(s.flatMap(z=>[...z])).size,L=[...m.values()].sort((a,b)=>u(b.A,b.H)-u(a.A,a.H)||b.A.size-a.A.size||u(b.A,b.H,b.R)-u(a.A,a.H,a.R)||String(a.name).localeCompare(String(b.name),'ar'));
 return {L:L,all:all,ex:ex,u:u}}
 const GT=['esraa mohamed','aya hassan'];
 const GL=[[0,'مريم عمرو','mariam amr ali'],[0,'مريم فتحي','mariam fathy bakr'],[0,'منار لاشين','manar lashin mohamed'],[0,'اماني عبد اللطيف','amany abdelathf abdalla'],[0,'اسراء حسن','esraa hassan abdelsalam'],[0,'اسراء عيد','esraa eid isma3el'],[0,'ولاء هاني','walaa hany zakaria'],[0,'دينا عماد','dina emad elden ataya'],[0,'مروه عادل','marawa adel sayed'],[0,'هبه هشام','heba hesham mohamed'],[0,'امل طارق','aml tarik mohamed'],[0,'وفاء ايمن','waffa ayan megahed'],[0,'منه الله ابراهيم','menallah ibrahim ramdan',['منه ابراهيم','mennah ibrahim','mennah ebrahim','mena ibrahim','mena ebrahim']],[0,'سماح اسعد','samah as3d helmy'],[0,'روجينا','rogina wagdy sobhi'],
@@ -2722,7 +2722,7 @@ if(T.F.length)h+='<div class="res" style="margin-top:10px">'+hh+'تطابق تق
 return h}
 function gmTQb(){const q=el('gtq');if(q)q.onchange=()=>{const v=q.value;el('gtqr').innerHTML=v===''?'':gmTLq(+v)}}
 function gmTLq(i){const d=gmTQd(i),u=(...z)=>new Set(z.flatMap(y=>[...y])).size;
-const rows=d.rows.map(r=>[esc(r.n)+(r.amb?' <small>(اسم مش واضح: '+esc(r.amb)+')</small>':''),gf(r.s.A.size),gf(r.s.H.size),gf(r.s.R.size),gf(u(r.s.A,r.s.H,r.s.R))]);
+const u2=(...z)=>new Set(z.flatMap(y=>[...y])).size;d.rows.sort((a,b)=>u2(b.s.A,b.s.H)-u2(a.s.A,a.s.H)||b.s.A.size-a.s.A.size||u2(b.s.A,b.s.H,b.s.R)-u2(a.s.A,a.s.H,a.s.R));const rows=d.rows.map(r=>[esc(r.n)+(r.amb?' <small>(اسم مش واضح: '+esc(r.amb)+')</small>':''),gf(r.s.A.size),gf(r.s.H.size),gf(r.s.R.size),gf(u(r.s.A,r.s.H,r.s.R))]);
 rows.push(['إجمالي التيم',gf(d.tt.A.size),gf(d.tt.H.size),gf(d.tt.R.size),gf(u(d.tt.A,d.tt.H,d.tt.R))]);
 return tb(['Tele Sales','Active','On hold','Reject','الإجمالي'],rows,true)+'<p class="cm">New Account = عدد العملاء (من غير تكرار) اللي نوعهم New</p>'}
 function gmRankD(){const r=[];(GMD.tls||[...new Map(GMD.recs.map(x=>[x.tk,x.tl])).entries()]).forEach(t=>{const d=gmCalc(t[0]);d.S.forEach(q=>r.push({n:q.name,tl:t[1],ln:q.A,hd:q.H,ah:q.A+q.H,pt:q.Ap,nw:q.nwAH.size}))});r.sort((a,b)=>b.ln-a.ln||b.pt-a.pt||b.nw-a.nw||a.n.localeCompare(b.n,'ar'));let k=0;r.forEach((x,i)=>{if(i&&x.ln===r[i-1].ln&&x.pt===r[i-1].pt&&x.nw===r[i-1].nw)x.rk=r[i-1].rk;else x.rk=i+1});return r}
