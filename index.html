@@ -2728,7 +2728,7 @@ try{const b64=String(await new Promise((r,j)=>{const w=new FileReader();w.onload
 const d=await boApi({action:'sg_put',u:BR.u,pw:BR.pw,b:k,n:f.name,b64:b64});
 if(!d||!d.ok){pe.textContent='ماتحفظش على السيرفر ('+((d&&d.error)||'؟')+'). اتأكد إنك نشرت النسخة الجديدة من كود Apps Script.';inp.value='';return}
 }catch(x){pe.textContent=(x&&x.message)||'تعذّر الحفظ على السيرفر.';inp.value='';return}
-inp.value='';pe.textContent='';GMF[k]=f;GMF[k+'m']={n:f.name,ts:new Date().toISOString(),by:BR.u};gmRun()};rd.readAsArrayBuffer(f)}
+inp.value='';pe.textContent='';window.GMAUTO=1;GMF[k]=f;GMF[k+'m']={n:f.name,ts:new Date().toISOString(),by:BR.u};gmRun()};rd.readAsArrayBuffer(f)}
 async function gmLoad(){try{const m=await boApi({action:'sg_meta',u:BR.u,pw:BR.pw});if(!m||!m.ok)return;
 for(const k of ['c','d']){if(!m[k]||(GMF[k]&&GMF[k+'m']&&GMF[k+'m'].ts===m[k].ts))continue;
 const d=await boApi({action:'sg_get',u:BR.u,pw:BR.pw,b:k});if(!d||!d.ok)continue;
@@ -4529,16 +4529,15 @@ const ex=WEEKLY_MANAGERS.filter(m=>msNorm(m).replace(/ /g,'')===F);
 if(ex.length===1)r=ex[0];else if(!ex.length){const tk=N.split(' '),sub=WEEKLY_MANAGERS.filter(m=>{const mt=msNorm(m).split(' ');if(mt.length<2)return false;let i=0;for(const t of tk){if(t===mt[i])i++;if(i===mt.length)break}return i===mt.length&&mt[0]===tk[0]&&mt[mt.length-1]===tk[tk.length-1]});if(sub.length===1)r=sub[0]}
 MS_MAP[n]=r;return r}
 function msPubUI(){const h=el('mspub');if(!h||!GMD)return;
-h.innerHTML='<div class="qz" style="margin-top:12px"><h3 style="margin:0 0 6px">📤 انشر لفرق التيم ليدر</h3><p class="cm" style="margin:0 0 8px">كل تيم ليدر هيشوف مبيعات فريقه بس لما يدخل بكوده. النشر بيستبدل اللي اتنشر قبل كده.</p><label>الموظف</label><div class="brty" id="mp_us">'+BR_STAFF.map(n=>'<button data-k="'+n+'">'+n+'</button>').join('')+'</div><label>الباسورد</label><input class="ni" id="mp_pw" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mp_m" class="pe"></div><button class="nx" id="mp_go" style="width:100%">📤 نشر</button></div>';
-BR.u=BR.u||boLS('br_u')||'';brPick('#mp_us','u',null);
-el('mp_go').onclick=async()=>{const m=el('mp_m'),b=el('mp_go');m.style.color='';if(!BR.u){m.textContent='اختار اسمك.';return}const pw=el('mp_pw').value||BR.pw;if(!pw){m.textContent='اكتب الباسورد.';return}
+h.innerHTML='<div class="qz" style="margin-top:12px"><h3 style="margin:0 0 6px">📤 انشر لفرق التيم ليدر</h3><p class="cm" style="margin:0 0 8px">كل تيم ليدر هيشوف مبيعات فريقه بس لما يدخل بكوده. بيتنشر تلقائي أول ما ترفع ملف (من القاهرة والدلتا المحفوظين مع بعض)، وتقدر تعيد النشر بإيدك.</p><div id="mp_m" class="pe"></div><button class="nx" id="mp_go" style="width:100%">📤 إعادة نشر</button></div>';
+el('mp_go').onclick=async()=>{const m=el('mp_m'),b=el('mp_go');m.style.color='';if(!BR.u){m.textContent='اختار اسمك.';return}const pw=BR.pw;if(!pw){m.textContent='ادخل من تاب Back-office بكودك الأول.';return}
 const by={},tsU={},tsA={},tsN={};GMD.recs.forEach(x=>{if(x.st==='O')return;const tk=msMatch(x.tl),cu=/^(\d+:)?row/.test(x.cu)?'':x.cu;(by[tk]=by[tk]||[]).push([x.s,x.st,x.pt,x.ln,x.nw?1:0,cu,x.fb||'',x.mg?1:0]);
 if(x.ts&&String(x.ts).trim()){const t=tsTeamOf(x.ts);if(t.m){const k='ts|'+t.m;(by[k]=by[k]||[]).push([t.n,x.s,x.st,x.pt,x.ln,x.nw?1:0,cu,x.mg?1:0]);tsN[t.m]=(tsN[t.m]||0)+1;if(t.approx)tsA[x.ts]=t.n}else tsU[x.ts]=1}});
 b.disabled=true;b.textContent='⏳ جاري النشر...';let d;
-try{d=await boApi({action:'ms_pub',u:BR.u,pw:pw,recs:by,meta:{sheet:GMD.sheet,files:GMD.files}})}catch(e){b.disabled=false;b.textContent='📤 نشر';m.textContent=brCatch(e);return}
-b.disabled=false;b.textContent='📤 نشر';if(!d||!d.ok){m.textContent=brErr(d&&d.error);return}
+try{d=await boApi({action:'ms_pub',u:BR.u,pw:pw,recs:by,meta:{sheet:GMD.sheet,files:GMD.files}})}catch(e){b.disabled=false;b.textContent='📤 إعادة نشر';m.textContent=brCatch(e);return}
+b.disabled=false;b.textContent='📤 إعادة نشر';if(!d||!d.ok){m.textContent=brErr(d&&d.error);return}
 BR.pw=pw;boLS('br_u',BR.u);const un=(d.summary||[]).filter(x=>!x.match&&String(x.tl).indexOf('ts|')!==0),tsm=Object.keys(tsN).map(k=>k+': '+tsN[k]).join(' · '),tsu=Object.keys(tsU),tsa=Object.keys(tsA);
-m.style.color='#1a7f37';m.innerHTML='✅ اتنشر لـ '+(d.summary||[]).filter(x=>String(x.tl).indexOf('ts|')!==0).length+' تيم ليدر.'+(tsm?'<br>📞 مبيعات التيلي سيلز: '+esc(tsm):'')+(tsa.length?'<br><span style="color:#b26a00">🔎 أسماء اتربطت بالتقريب (راجعها): '+tsa.map(x=>esc(x)+' ← '+esc(tsA[x])).join('، ')+'</span>':'')+(tsu.length?'<br><span style="color:#d92d20">⚠️ أسماء تيلي سيلز مش متعرّفة على أي تيم: '+tsu.map(esc).join('، ')+'</span>':'')+(un.length?'<br><span style="color:#d92d20">⚠️ الأسماء دي مش مطابقة لأي كود تيم ليدر (راجع كتابة الاسم في الشيت): '+un.map(x=>esc(x.tl)).join('، ')+'</span>':'')}}
+m.style.color='#1a7f37';m.innerHTML='✅ اتنشر لـ '+(d.summary||[]).filter(x=>String(x.tl).indexOf('ts|')!==0).length+' تيم ليدر.'+(tsm?'<br>📞 مبيعات التيلي سيلز: '+esc(tsm):'')+(tsa.length?'<br><span style="color:#b26a00">🔎 أسماء اتربطت بالتقريب (راجعها): '+tsa.map(x=>esc(x)+' ← '+esc(tsA[x])).join('، ')+'</span>':'')+(tsu.length?'<br><span style="color:#d92d20">⚠️ أسماء تيلي سيلز مش متعرّفة على أي تيم: '+tsu.map(esc).join('، ')+'</span>':'')+(un.length?'<br><span style="color:#d92d20">⚠️ الأسماء دي مش مطابقة لأي كود تيم ليدر (راجع كتابة الاسم في الشيت): '+un.map(x=>esc(x.tl)).join('، ')+'</span>':'')};if(window.GMAUTO){window.GMAUTO=0;el('mp_go').click()}}
 /* ---- Team Leader tab ---- */
 const TL={m:'',c:'',tab:'s',sales:null,reqs:null};
 function openTL(){document.body.classList.add('gmx');el('intro').classList.add('hide');TL.sales=null;TL.reqs=null;tlGate();scrollTo(0,0)}
