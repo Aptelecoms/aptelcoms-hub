@@ -2594,8 +2594,8 @@ function gmGate(){if(gmOK){gmUI();return}el('bmain').innerHTML='<div class="qz">
 const go=async()=>{const v=el('gpw').value;if(!(window.crypto&&crypto.subtle)){el('gpe').textContent='افتح الموقع من رابط https عشان التحقق يشتغل.';return}
 el('gpe').textContent='ادخل من تاب Back-office بكودك الأول.';el('gpw').value=''};
 el('gpb').onclick=go;el('gpw').onkeydown=e=>{if(e.key==='Enter')go()};el('gpw').focus()}
-function gmUI(){el('bmain').innerHTML='<div class="rb"><h2>المبيعات</h2><p>تقارير المبيعات</p></div><div class="qz"><p style="margin:0 0 8px;text-align:start">ارفع شيت المبيعات (Excel). الملف بيتقرا على جهازك ومش بيتبعت لأي مكان.</p><input type="file" id="gf" accept=".xlsx,.xls,.xlsm,.csv" multiple class="ni"><p class="cm" style="margin:4px 0 0">تقدر تختار ملفين مع بعض (القاهرة + الدلتا) والنتيجة بتتجمع وبتظهر مقارنة بين الفرعين.</p><div id="gpe" class="pe"></div></div><div id="gr"></div><div id="mspub"></div>';
-el('gf').onchange=gmFile}
+function gmUI(){el('bmain').innerHTML='<div class="rb"><h2>المبيعات</h2><p>تقارير المبيعات</p></div><div class="qz"><p style="margin:0 0 8px;text-align:start">ارفع شيت المبيعات (Excel). الملف بيتقرا على جهازك ومش بيتبعت لأي مكان.</p><label>📎 ملف القاهرة</label><input type="file" id="gfc" data-b="c" accept=".xlsx,.xls,.xlsm,.csv" class="ni"><div id="gfcn" class="cm"></div><label>📎 ملف الدلتا</label><input type="file" id="gfd" data-b="d" accept=".xlsx,.xls,.xlsm,.csv" class="ni"><div id="gfdn" class="cm"></div><p class="cm" style="margin:4px 0 0">كل فرع يرفع ملفه في الوقت اللي يناسبه وبيفضل محفوظ على السيستم. لما ترفع ملف جديد لفرع بيمسح القديم بتاعه بس، والفرع التاني ما بيتأثرش.</p><div id="gpe" class="pe"></div></div><div id="gr"></div><div id="mspub"></div>';
+el('gfc').onchange=gmFile;el('gfd').onchange=gmFile;if(GMF.c||GMF.d)gmRun();gmLoad()}
 
 /* ---- Back office requests (replaces the old Delegation tab) ---- */
 const BR_T=[['contract','تعاقد','#1d6fd8'],['complaint','شكوى','#d92d20'],['auth','تحديث تفويض','#7a3fd1'],['data','تحديث بيانات','#0f9d8a'],['other','طلب','#e07b00']];
@@ -2675,14 +2675,11 @@ if(!el('brb'))return;if(!d||!d.ok){el('brb').innerHTML='<div class="pe">'+esc(br
 if(!d.rows.length){el('brb').innerHTML='<div class="qz"><p class="cm" style="text-align:center">مفيش طلبات.</p></div>';return}
 boLS('br_mine_c',d.rows);draw(d.rows,false)}
 function brMineCard(r){return brCard(r,false)+(r.reply?'<div class="brrp"><b>رد الباك أوفيس:</b> '+esc(r.reply)+'</div>':(r.st==='doing'?'<div class="brrp" style="background:rgba(224,123,0,.12);border-color:rgba(224,123,0,.4)">👀 الموظف استلم الطلب وبيشتغل عليه.</div>':''))+'</div>'}
-function brInbox(){if(BR.pw){brLoad();return}
-const last=boLS('br_u')||'';el('brb').innerHTML='<div class="qz"><div class="rb"><div class="lk">🔒</div><h2 style="letter-spacing:0;font-size:22px">الوارد</h2><p>لموظفي الباك أوفيس فقط</p></div><label>الموظف</label><div class="brty" id="br_us">'+BR_STAFF.map(n=>'<button data-k="'+n+'">'+n+'</button>').join('')+'</div><label>الباسورد</label><input class="ni" id="br_pw" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="br_m" class="pe"></div><button class="nx" id="br_go" style="width:100%">دخول</button></div>';
-BR.u=BR.u||last;brPick('#br_us','u',null);
-const go=()=>{const m=el('br_m');if(!BR.u){m.textContent='اختار اسمك.';return}if(!el('br_pw').value){m.textContent='اكتب الباسورد.';return}BR.pw=el('br_pw').value;boLS('br_u',BR.u);brLoad()};
-el('br_go').onclick=go;el('br_pw').onkeydown=e=>{if(e.key==='Enter')go()}}
+function brInbox(){if(BR.pw&&gmOK){brLoad();return}gmOK=false;BR.pw='';boGate()}
+function brFail(m){const b=el('brb');if(!b)return;b.innerHTML='<div class="qz"><div class="pe">'+esc(m)+'</div><button class="nx" id="br_rt" style="width:100%">🔄 جرّب تاني</button></div>';el('br_rt').onclick=brLoad}
 async function brLoad(){el('brb').innerHTML='<div class="cm">⏳ جاري التحميل...</div>';let d;
-try{d=await boApi({action:'br_list',u:BR.u,pw:BR.pw})}catch(e){BR.pw='';brInbox();el('br_m').textContent=brCatch(e);return}
-if(!el('brb'))return;if(!d||!d.ok){BR.pw='';brInbox();el('br_m').textContent=brErr(d&&d.error);return}
+try{d=await boApi({action:'br_list',u:BR.u,pw:BR.pw})}catch(e){brFail(brCatch(e));return}
+if(!el('brb'))return;if(!d||!d.ok){if(d&&(d.error==='bad_auth'||d.error==='locked')){gmOK=false;BR.pw='';boGate();const g=el('gpe');if(g)g.textContent=brErr(d.error);return}brFail(brErr(d&&d.error));return}
 BR.rows=d.rows;brRender()}
 function brRender(){const R=BR.rows||[],cnt={new:0,doing:0,done:0,rejected:0};R.forEach(r=>{cnt[r.st]=(cnt[r.st]||0)+1});
 const shown=R.filter(r=>BR.flt==='all'||r.st===BR.flt),K=[['all','الكل',R.length]].concat(Object.keys(BR_S).map(k=>[k,BR_S[k][0],cnt[k]||0]));
@@ -2690,7 +2687,7 @@ el('brb').innerHTML='<div class="brwn">⚠️ الملفات بتتمسح تلق
 '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">👋 أهلاً '+esc(BR.u)+'</b><button class="nx" id="br_rf" style="margin:0;padding:8px 12px">🔄</button><button class="nx" id="br_lo" style="margin:0;padding:8px 12px;background:transparent;color:var(--or);border:1px solid var(--or)">خروج</button></div>'+
 '<div class="brk">'+K.map(k=>'<button data-k="'+k[0]+'"'+(BR.flt===k[0]?' class="on"':'')+'><b>'+k[2]+'</b><small>'+k[1]+'</small></button>').join('')+'</div><div id="br_ls">'+
 (shown.length?shown.map(r=>brIn(r)).join(''):'<div class="qz"><p class="cm" style="text-align:center">مفيش طلبات هنا.</p></div>')+'</div>';
-el('br_rf').onclick=brLoad;el('br_lo').onclick=()=>{BR.pw='';BR.rows=null;BR.flt='all';brInbox()};
+el('br_rf').onclick=brLoad;el('br_lo').onclick=()=>{BR.pw='';BR.rows=null;BR.flt='all';gmOK=false;boGate()};
 document.querySelectorAll('.brk button').forEach(b=>b.onclick=()=>{BR.flt=b.dataset.k;brRender()});
 shown.forEach(r=>{document.querySelectorAll('[data-rid="'+r.id+'"] [data-a]').forEach(b=>b.onclick=()=>brAct(r,b.dataset.a,b));
 document.querySelectorAll('[data-rid="'+r.id+'"] [data-fi]').forEach(b=>b.onclick=()=>brDl(r,+b.dataset.fi,b))})}
@@ -2719,8 +2716,27 @@ const bin=atob(d.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++
 const url=URL.createObjectURL(new Blob([u8],{type:d.mime||'application/octet-stream'})),a=document.createElement('a');a.href=url;a.download=d.name||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 catch(e){alert(brCatch(e))}btn.disabled=false;btn.innerHTML=old}
 // BO-END
-function gmFile(e){const fs=[...e.target.files];if(!fs.length)return;if(typeof XLSX==='undefined'){el('gpe').textContent='مكتبة Excel ماتحملتش. اتأكد من الإنترنت وجرّب تاني.';return}
-Promise.all(fs.map((f,fi)=>new Promise(ok=>{const rd=new FileReader();rd.onload=()=>{try{const g=gmParse(XLSX.read(new Uint8Array(rd.result),{type:'array'}));if(g){const bn=f.name.replace(/\.[^.]+$/,'');g.recs.forEach(x=>{x.fb=bn;if(fs.length>1&&/^row/.test(x.cu))x.cu=fi+':'+x.cu});g.bn=bn}ok({g:g,n:f.name})}catch(x){ok({g:null,n:f.name})}};rd.onerror=()=>ok({g:null,n:f.name});rd.readAsArrayBuffer(f)}))).then(rs=>{const bad=rs.filter(r=>!r.g).map(r=>r.n),good=rs.filter(r=>r.g).map(r=>r.g);
+var GMF=window.GMF=window.GMF||{};const GMB={c:'القاهرة',d:'الدلتا'};
+function gmFile(e){const inp=e.target,k=inp.dataset.b,f=inp.files[0];if(!f)return;const pe=el('gpe'),nn=el('gf'+k+'n');
+if(typeof XLSX==='undefined'){pe.textContent='مكتبة Excel ماتحملتش. اتأكد من الإنترنت وجرّب تاني.';return}
+pe.style.color='';pe.textContent='⏳ بقرا ملف '+GMB[k]+'...';
+const rd=new FileReader();rd.onerror=()=>{pe.textContent='ماقدرتش أقرا الملف.'};
+rd.onload=async()=>{let ok=false;try{ok=!!gmParse(XLSX.read(new Uint8Array(rd.result),{type:'array'}))}catch(x){}
+if(!ok){pe.textContent='ملف '+GMB[k]+' مش بالشكل المطلوب (اسم البائع، سوبر فيزر، الحاله، points) — فضل الملف القديم زي ما هو.';inp.value='';return}
+if(f.size>9e6){pe.textContent='الملف أكبر من 9MB.';inp.value='';return}
+try{const b64=String(await new Promise((r,j)=>{const w=new FileReader();w.onload=()=>r(w.result);w.onerror=j;w.readAsDataURL(f)})).split(',')[1]||'';
+const d=await boApi({action:'sg_put',u:BR.u,pw:BR.pw,b:k,n:f.name,b64:b64});
+if(!d||!d.ok){pe.textContent='ماتحفظش على السيرفر ('+((d&&d.error)||'؟')+'). اتأكد إنك نشرت النسخة الجديدة من كود Apps Script.';inp.value='';return}
+}catch(x){pe.textContent=(x&&x.message)||'تعذّر الحفظ على السيرفر.';inp.value='';return}
+inp.value='';pe.textContent='';GMF[k]=f;GMF[k+'m']={n:f.name,ts:new Date().toISOString(),by:BR.u};gmRun()};rd.readAsArrayBuffer(f)}
+async function gmLoad(){try{const m=await boApi({action:'sg_meta',u:BR.u,pw:BR.pw});if(!m||!m.ok)return;
+for(const k of ['c','d']){if(!m[k]||(GMF[k]&&GMF[k+'m']&&GMF[k+'m'].ts===m[k].ts))continue;
+const d=await boApi({action:'sg_get',u:BR.u,pw:BR.pw,b:k});if(!d||!d.ok)continue;
+const bin=atob(d.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+GMF[k]=new File([u8],d.n);GMF[k+'m']={n:d.n,ts:d.ts,by:d.by}}
+if(GMF.c||GMF.d)gmRun()}catch(x){}}
+function gmRun(){const ks=['c','d'].filter(k=>GMF[k]),fs=ks.map(k=>GMF[k]);ks.forEach(k=>{const n=el('gf'+k+'n'),m=GMF[k+'m'];if(n)n.textContent='✅ '+GMF[k].name+(m?' · اترفع '+brTm(m.ts)+(m.by?' بواسطة '+m.by:''):'')+' · محفوظ على السيستم'});if(!fs.length)return;if(typeof XLSX==='undefined'){el('gpe').textContent='مكتبة Excel ماتحملتش. اتأكد من الإنترنت وجرّب تاني.';return}
+Promise.all(fs.map((f,fi)=>{const bk=ks[fi];return new Promise(ok=>{const rd=new FileReader();rd.onload=()=>{try{const g=gmParse(XLSX.read(new Uint8Array(rd.result),{type:'array'}));if(g){const bn=GMB[bk];g.recs.forEach(x=>{x.fb=bn;if(fs.length>1&&/^row/.test(x.cu))x.cu=bk+':'+x.cu});g.bn=bn}ok({g:g,n:f.name})}catch(x){ok({g:null,n:f.name})}};rd.onerror=()=>ok({g:null,n:f.name});rd.readAsArrayBuffer(f)})})).then(rs=>{const bad=rs.filter(r=>!r.g).map(r=>r.n),good=rs.filter(r=>r.g).map(r=>r.g);
 if(!good.length){GMD=null;el('gpe').textContent=fs.length>1?'ماقدرتش أقرا الملفات دي: '+bad.join('، ')+' (لازم فيها الأعمدة: اسم البائع، سوبر فيزر، الحاله، points).':'ماقدرتش ألاقي الأعمدة المطلوبة (اسم البائع، سوبر فيزر، الحاله، points).';el('gr').innerHTML='';return}
 GMD={recs:good.flatMap(g=>g.recs),sheet:good.map(g=>g.sheet).join(' + '),hasTs:good.some(g=>g.hasTs),mig:good.reduce((a,g)=>({n:a.n+g.mig.n,ln:a.ln+g.mig.ln,pt:a.pt+g.mig.pt,nw:a.nw+g.mig.nw}),{n:0,ln:0,pt:0,nw:0}),files:good.map(g=>g.bn)};
 el('gpe').textContent=bad.length?'اتجاهلت الملفات دي لأنها مش بالشكل المطلوب: '+bad.join('، '):'';gmShow();if(good.length>1)el('gr').insertAdjacentHTML('afterbegin',gmBr());msPubUI()})}
@@ -4667,6 +4683,8 @@ html body #vsv #tsvt button{padding:16px 6px 12px!important;font-size:14px!impor
 }
 
 body[style*="--nwh"] #insfab{bottom:calc(var(--nwh,0px) + 14px + env(safe-area-inset-bottom,0px))!important}
+
+#intro .wstars,.wstars{display:none!important}
 </style><script id="dkjs">
 (function(){
 const T4=[['gs0','📈','Sales','أدوات السيلز'],['gts','📞','Telesales',''],['gpf','📁','Portfolio','🔒'],['go','🟧','Orange Business',''],['tl','👔','Team Leader','🔒'],['bo','📊','Back-office','🔒']];
