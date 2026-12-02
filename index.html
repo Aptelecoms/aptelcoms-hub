@@ -1877,11 +1877,11 @@ return{N:N,E:E,TN:sum(N),TE:sum(E),T:sum(N.concat(E)),all:N.concat(E)}}
 async function tsLoad(){if(TS.busy||typeof NEWS_URL==='undefined'||!NEWS_URL)return;TS.busy=true;TS.err='';try{const j=await drApi({action:'ts_stats'});if(j&&j.ok){TS.rows=j.rows||[];try{localStorage.setItem(TS_KEY,JSON.stringify({rows:TS.rows,t:Date.now()}))}catch(e){}}else TS.err=(j&&j.error==='bad_auth')?'السيرفر رفض الطلب (كلمة سر الموقع).':'أرقام التيلي سيلز لسه مش متاحة.'}catch(e){TS.err='مفيش اتصال بالسيرفر.'}TS.busy=false;if(el('tsb'))tsDraw()}
 function tsHomeRender(){if(!el('tsc'))return;const rows=tsRows(),f=(id,v)=>{const e=el(id);if(e)e.textContent=v};if(!rows.length){['tc0','ta0','tp0','tcm','tam','tpm'].forEach(i=>f(i,'–'));f('tsl','–');return}
 const P=tsPer(rows),d=tsSum(rows,P.day[0],P.day[1]),m=tsSum(rows,P.month[0],P.month[1]);f('tsl','آخر تحديث '+tsDm(P.R));f('tc0',d.c);f('ta0',d.a);f('tp0',d.p);f('tcm',m.c);f('tam',m.a);f('tpm',m.p)}
-function tsUI(){const pn=TS.pane==='k'?'k':'d';el('vsp').innerHTML='<div class="vtabs" id="tsvt"><button type="button" data-p="d" class="'+(pn==='d'?'on':'')+'"><i>📊</i>Dashboard</button><button type="button" data-p="k" class="'+(pn==='k'?'on':'')+'"><i>📞</i>TELE SALES SKILL</button></div><div id="tspd" style="display:'+(pn==='d'?'block':'none')+'"><div id="dshv"><div class="cm" id="tsm" style="margin:10px 0"></div><div id="tsb"></div><div id="tsup"></div></div></div><div id="tspk" style="display:'+(pn==='k'?'block':'none')+'">'+tsSkillsHtml()+'</div>';
+function tsUI(){const pn=TS.pane==='k'?'k':(TS.pane==='m'&&TS.mgr)?'m':'d';el('vsp').innerHTML='<div class="vtabs" id="tsvt"><button type="button" data-p="d" class="'+(pn==='d'?'on':'')+'"><i>📊</i>Dashboard</button><button type="button" data-p="k" class="'+(pn==='k'?'on':'')+'"><i>📞</i>TELE SALES SKILL</button>'+(TS.mgr?'<button type="button" data-p="m" class="'+(pn==='m'?'on':'')+'"><i>💰</i>مبيعات التيلي سيلز</button>':'')+'</div><div id="tspd" style="display:'+(pn==='d'?'block':'none')+'"><div id="dshv"><div class="cm" id="tsm" style="margin:10px 0"></div><div id="tsb"></div><div id="tsup"></div></div></div><div id="tspk" style="display:'+(pn==='k'?'block':'none')+'">'+tsSkillsHtml()+'</div><div id="tspm" style="display:'+(pn==='m'?'block':'none')+'"></div>';
 document.querySelectorAll('#tsvt button').forEach(b=>b.onclick=()=>{TS.pane=b.dataset.p;tsUI()});
 tsDraw();if(TS.mgr)tsUpUI();else tsMgrBtn();tsLoad()}
 function tsSkillsHtml(){return D.filter(d=>d.g==='ts').map(d=>'<details class="qz" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">'+d.t+(d.s?'<small style="display:block;font-weight:600;color:var(--mut)">'+d.s+'</small>':'')+'</summary><div style="margin-top:10px">'+d.b+'</div></details>').join('')||'<div class="qz"><div class="cm">لسه مفيش محتوى.</div></div>'}
-function tsMgrBtn(){const h=el('tsup');if(!h)return;h.innerHTML='<div style="margin-top:14px"><button class="qx" id="tsmb" type="button" style="width:100%">👩‍💼 مديرة تيلي سيلز؟ ادخلي بالكود</button></div>';el('tsmb').onclick=()=>{const d=document.createElement('div');d.className='tsg';d.innerHTML='<div class="tsgb"></div>';document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};tsMgrGate(d,()=>vsTab('s'))}}
+function tsMgrBtn(){const h=el('tsup');if(!h)return;h.innerHTML='<div style="margin-top:14px"><button class="qx" id="tsmb" type="button" style="width:100%">👩‍💼 مديرة تيلي سيلز؟ ادخلي بالكود</button></div>';el('tsmb').onclick=()=>{const d=document.createElement('div');d.className='tsg';d.innerHTML='<div class="tsgb"></div>';document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};tsMgrGate(d,()=>{TS.pane='m';vsTab('s')})}}
 function tsDraw(){const box=el('tsb'),mm=el('tsm');if(!box)return;const rows=tsRows();mm.textContent=TS.err?('⚠️ '+TS.err+(rows.length?' (الأرقام المعروضة من آخر تحميل)':'')):(TS.busy&&!rows.length?'⏳ جاري تحميل الأرقام…':'');
 if(!rows.length){box.innerHTML='<div class="qz"><div class="cm">لسه مفيش أرقام تيلي سيلز. مديرة التيلي سيلز بترفع الإكسيل اليومي من الزرار اللي تحت.</div></div>';return}
 const P=tsPer(rows),A=tsAgg(rows,P),pi={day:0,week:1,month:2}[TS.p],lbl={day:'آخر يوم '+tsDm(P.R),week:'آخر 7 أيام',month:'الشهر'}[TS.p],d=A.T[0],m=A.T[2];
@@ -2594,8 +2594,8 @@ function gmGate(){if(gmOK){gmUI();return}el('bmain').innerHTML='<div class="qz">
 const go=async()=>{const v=el('gpw').value;if(!(window.crypto&&crypto.subtle)){el('gpe').textContent='افتح الموقع من رابط https عشان التحقق يشتغل.';return}
 el('gpe').textContent='ادخل من تاب Back-office بكودك الأول.';el('gpw').value=''};
 el('gpb').onclick=go;el('gpw').onkeydown=e=>{if(e.key==='Enter')go()};el('gpw').focus()}
-function gmUI(){el('bmain').innerHTML='<div class="rb"><h2>المبيعات</h2><p>تقارير المبيعات</p></div><div class="qz"><p style="margin:0 0 8px;text-align:start">ارفع شيت المبيعات (Excel). الملف بيتقرا على جهازك ومش بيتبعت لأي مكان.</p><label>📎 ملف القاهرة</label><input type="file" id="gfc" data-b="c" accept=".xlsx,.xls,.xlsm,.csv" class="ni"><div id="gfcn" class="cm"></div><label>📎 ملف الدلتا</label><input type="file" id="gfd" data-b="d" accept=".xlsx,.xls,.xlsm,.csv" class="ni"><div id="gfdn" class="cm"></div><p class="cm" style="margin:4px 0 0">كل فرع يرفع ملفه في الوقت اللي يناسبه وبيفضل محفوظ على السيستم. لما ترفع ملف جديد لفرع بيمسح القديم بتاعه بس، والفرع التاني ما بيتأثرش.</p><div id="gpe" class="pe"></div></div><div id="gr"></div><div id="mspub"></div>';
-el('gfc').onchange=gmFile;el('gfd').onchange=gmFile;if(GMF.c||GMF.d)gmRun();gmLoad()}
+function gmUI(){el('bmain').innerHTML='<div class="rb"><h2>المبيعات</h2><p>تقارير المبيعات</p></div><div class="qz"><p style="margin:0 0 8px;text-align:start">ارفع شيت المبيعات (Excel). الملف بيتقرا على جهازك ومش بيتبعت لأي مكان.</p><label>📎 ملف القاهرة</label><div style="display:flex;gap:8px;align-items:center"><input type="file" id="gfc" data-b="c" accept=".xlsx,.xls,.xlsm,.csv" class="ni" style="flex:1;min-width:0"><button type="button" class="qx" id="gxc" data-b="c" style="display:none;white-space:nowrap">🗑️ مسح</button></div><div id="gfcn" class="cm"></div><label>📎 ملف الدلتا</label><div style="display:flex;gap:8px;align-items:center"><input type="file" id="gfd" data-b="d" accept=".xlsx,.xls,.xlsm,.csv" class="ni" style="flex:1;min-width:0"><button type="button" class="qx" id="gxd" data-b="d" style="display:none;white-space:nowrap">🗑️ مسح</button></div><div id="gfdn" class="cm"></div><p class="cm" style="margin:4px 0 0">كل فرع يرفع ملفه في الوقت اللي يناسبه وبيفضل محفوظ على السيستم. لما ترفع ملف جديد لفرع بيمسح القديم بتاعه بس، والفرع التاني ما بيتأثرش.</p><div id="gpe" class="pe"></div></div><div id="gr"></div><div id="mspub"></div>';
+el('gfc').onchange=gmFile;el('gfd').onchange=gmFile;['c','d'].forEach(k=>el('gx'+k).onclick=gmDel);gmLbl();if(GMF.c||GMF.d)gmRun();gmLoad()}
 
 /* ---- Back office requests (replaces the old Delegation tab) ---- */
 const BR_T=[['contract','تعاقد','#1d6fd8'],['complaint','شكوى','#d92d20'],['auth','تحديث تفويض','#7a3fd1'],['data','تحديث بيانات','#0f9d8a'],['other','طلب','#e07b00']];
@@ -2728,14 +2728,25 @@ try{const b64=String(await new Promise((r,j)=>{const w=new FileReader();w.onload
 const d=await boApi({action:'sg_put',u:BR.u,pw:BR.pw,b:k,n:f.name,b64:b64});
 if(!d||!d.ok){pe.textContent='ماتحفظش على السيرفر ('+((d&&d.error)||'؟')+'). اتأكد إنك نشرت النسخة الجديدة من كود Apps Script.';inp.value='';return}
 }catch(x){pe.textContent=(x&&x.message)||'تعذّر الحفظ على السيرفر.';inp.value='';return}
-inp.value='';pe.textContent='';window.GMAUTO=1;GMF[k]=f;GMF[k+'m']={n:f.name,ts:new Date().toISOString(),by:BR.u};gmRun()};rd.readAsArrayBuffer(f)}
-async function gmLoad(){try{const m=await boApi({action:'sg_meta',u:BR.u,pw:BR.pw});if(!m||!m.ok)return;
-for(const k of ['c','d']){if(!m[k]||(GMF[k]&&GMF[k+'m']&&GMF[k+'m'].ts===m[k].ts))continue;
-const d=await boApi({action:'sg_get',u:BR.u,pw:BR.pw,b:k});if(!d||!d.ok)continue;
-const bin=atob(d.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-GMF[k]=new File([u8],d.n);GMF[k+'m']={n:d.n,ts:d.ts,by:d.by}}
-if(GMF.c||GMF.d)gmRun()}catch(x){}}
-function gmRun(){const ks=['c','d'].filter(k=>GMF[k]),fs=ks.map(k=>GMF[k]);ks.forEach(k=>{const n=el('gf'+k+'n'),m=GMF[k+'m'];if(n)n.textContent='✅ '+GMF[k].name+(m?' · اترفع '+brTm(m.ts)+(m.by?' بواسطة '+m.by:''):'')+' · محفوظ على السيستم'});if(!fs.length)return;if(typeof XLSX==='undefined'){el('gpe').textContent='مكتبة Excel ماتحملتش. اتأكد من الإنترنت وجرّب تاني.';return}
+inp.value='';pe.textContent='';window.GMAUTO=1;GMF[k]=f;GMF[k+'m']={n:f.name,ts:new Date().toISOString(),by:BR.u};gmIdb('del',k);gmRun()};rd.readAsArrayBuffer(f)}
+function gmLbl(){['c','d'].forEach(k=>{const b=el('gx'+k),n=el('gf'+k+'n');if(b)b.style.display=GMF[k]?'':'none';if(n&&!GMF[k])n.textContent=''})}
+const gmDB=()=>new Promise(r=>{try{const q=indexedDB.open('gmsg',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const gmIdb=async(op,k,v)=>{const db=await gmDB();if(!db)return null;return new Promise(r=>{try{const t=db.transaction('f',op==='get'?'readonly':'readwrite'),st=t.objectStore('f'),q=op==='get'?st.get(k):op==='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})};
+const gmFileOf=(n,b64)=>{const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new File([u8],n)};
+async function gmLoad(){const pe=el('gpe');try{const m=await boApi({action:'sg_meta',u:BR.u,pw:BR.pw});if(!m||!m.ok)return;
+const need=['c','d'].filter(k=>m[k]&&!(GMF[k]&&GMF[k+'m']&&GMF[k+'m'].ts===m[k].ts));if(!need.length)return;
+if(pe){pe.style.color='';pe.textContent='⏳ جاري تحميل الملفات المحفوظة...'}
+await Promise.all(need.map(async k=>{let n=m[k].n,b64=null;const c=await gmIdb('get',k);
+if(c&&c.ts===m[k].ts&&c.b64)b64=c.b64;else{const d=await boApi({action:'sg_get',u:BR.u,pw:BR.pw,b:k});if(!d||!d.ok)return;b64=d.b64;n=d.n;gmIdb('put',k,{ts:d.ts,b64:d.b64})}
+GMF[k]=gmFileOf(n,b64);GMF[k+'m']={n:n,ts:m[k].ts,by:m[k].by}}));
+if(pe&&/⏳/.test(pe.textContent))pe.textContent='';if(GMF.c||GMF.d)gmRun()}catch(x){const p=el('gpe');if(p&&/⏳/.test(p.textContent))p.textContent=''}}
+let gmDT={};
+async function gmDel(e){const b=e.currentTarget,k=b.dataset.b;if(!gmDT[k]){b.textContent='❗ اضغط تاني للتأكيد';gmDT[k]=setTimeout(()=>{gmDT[k]=0;b.textContent='🗑️ مسح'},4000);return}
+clearTimeout(gmDT[k]);gmDT[k]=0;b.disabled=true;b.textContent='⏳';const pe=el('gpe');
+try{const d=await boApi({action:'sg_del',u:BR.u,pw:BR.pw,b:k});if(!d||!d.ok){pe.textContent='ماتمسحش ('+((d&&d.error)||'؟')+'). اتأكد إنك نشرت النسخة الجديدة من كود Apps Script.';b.disabled=false;b.textContent='🗑️ مسح';return}}catch(x){pe.textContent=(x&&x.message)||'تعذّر الاتصال.';b.disabled=false;b.textContent='🗑️ مسح';return}
+gmIdb('del',k);delete GMF[k];delete GMF[k+'m'];b.disabled=false;b.textContent='🗑️ مسح';pe.style.color='#1a7f37';pe.textContent='✅ اتمسح ملف '+GMB[k]+'.';gmLbl();
+if(GMF.c||GMF.d){window.GMAUTO=1;gmRun()}else{GMD=null;el('gr').innerHTML='';el('mspub').innerHTML=''}}
+function gmRun(){gmLbl();const ks=['c','d'].filter(k=>GMF[k]),fs=ks.map(k=>GMF[k]);ks.forEach(k=>{const n=el('gf'+k+'n'),m=GMF[k+'m'];if(n)n.textContent='✅ '+GMF[k].name+(m?' · اترفع '+brTm(m.ts)+(m.by?' بواسطة '+m.by:''):'')+' · محفوظ على السيستم'});if(!fs.length)return;if(typeof XLSX==='undefined'){el('gpe').textContent='مكتبة Excel ماتحملتش. اتأكد من الإنترنت وجرّب تاني.';return}
 Promise.all(fs.map((f,fi)=>{const bk=ks[fi];return new Promise(ok=>{const rd=new FileReader();rd.onload=()=>{try{const g=gmParse(XLSX.read(new Uint8Array(rd.result),{type:'array'}));if(g){const bn=GMB[bk];g.recs.forEach(x=>{x.fb=bn;if(fs.length>1&&/^row/.test(x.cu))x.cu=bk+':'+x.cu});g.bn=bn}ok({g:g,n:f.name})}catch(x){ok({g:null,n:f.name})}};rd.onerror=()=>ok({g:null,n:f.name});rd.readAsArrayBuffer(f)})})).then(rs=>{const bad=rs.filter(r=>!r.g).map(r=>r.n),good=rs.filter(r=>r.g).map(r=>r.g);
 if(!good.length){GMD=null;el('gpe').textContent=fs.length>1?'ماقدرتش أقرا الملفات دي: '+bad.join('، ')+' (لازم فيها الأعمدة: اسم البائع، سوبر فيزر، الحاله، points).':'ماقدرتش ألاقي الأعمدة المطلوبة (اسم البائع، سوبر فيزر، الحاله، points).';el('gr').innerHTML='';return}
 GMD={recs:good.flatMap(g=>g.recs),sheet:good.map(g=>g.sheet).join(' + '),hasTs:good.some(g=>g.hasTs),mig:good.reduce((a,g)=>({n:a.n+g.mig.n,ln:a.ln+g.mig.ln,pt:a.pt+g.mig.pt,nw:a.nw+g.mig.nw}),{n:0,ln:0,pt:0,nw:0}),files:good.map(g=>g.bn)};
@@ -4556,12 +4567,12 @@ try{r=await boApi({action:'ms_ts',manager:n,code:c})}catch(x){el('tsmo').disable
 el('tsmo').disabled=false;if(!r||!r.ok){e.textContent=r&&r.error==='bad_code'?'الكود غلط.':r&&r.error==='locked'?'اتقفل 15 دقيقة بعد 5 محاولات غلط.':'السيرفر محتاج تحديث (ابلغي الأدمن).';return}
 try{localStorage.setItem('dr_mgr',n);localStorage.setItem('dr_mgc',c)}catch(x){}TS.mgr=n;TS.mc=c;TS.sales=r;d.remove();cb()};
 el('tsmo').onclick=go;el('tsmx').onclick=()=>d.remove();el('tsmc').onkeydown=e=>{if(e.key==='Enter')go()};el('tsmc').focus()}
-function tsMgrBlock(){const box=el('tsb');if(!box||!TS.mgr)return;const R=((TS.sales&&TS.sales.recs)||[]).map(a=>({t:a[0],s:a[1],st:a[2],pt:+a[3]||0,ln:+a[4]||0,nw:a[5],cu:a[6],mg:a[7]})),team=TS_TEAMS[TS.mgr]||[];
+function tsMgrBlock(){const box=el('tspm');if(!box||!TS.mgr)return;const R=((TS.sales&&TS.sales.recs)||[]).map(a=>({t:a[0],s:a[1],st:a[2],pt:+a[3]||0,ln:+a[4]||0,nw:a[5],cu:a[6],mg:a[7]})),team=TS_TEAMS[TS.mgr]||[];
 const by=new Map();team.forEach(n=>by.set(n,{n:n,A:0,Ap:0,na:new Set(),nh:new Set(),nr:new Set()}));
 R.forEach(x=>{let o=by.get(x.t);if(!o){o={n:x.t,A:0,Ap:0,na:new Set(),nh:new Set(),nr:new Set()};by.set(x.t,o)}if(x.mg)return;const id=x.cu||('r'+Math.random());if(x.st==='A'){o.A+=x.ln;o.Ap+=x.pt;if(x.nw)o.na.add(id)}else if(x.st==='H'){if(x.nw)o.nh.add(id)}else if(x.st==='R'){if(x.nw)o.nr.add(id)}});
 const L=[...by.values()].sort((a,b)=>(b.na.size+b.nh.size)-(a.na.size+a.nh.size)||b.Ap-a.Ap),sm=f=>L.reduce((a,o)=>a+f(o),0);let when='';try{when=new Date(TS.sales.pubAt).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){}
 const h='<div class="qz" style="margin-bottom:10px"><h3 style="margin:0 0 4px">👩‍💼 فريق '+esc(TS.mgr)+' · '+team.length+' مندوبة</h3><p class="cm" style="margin:0 0 8px">الأرقام تحت للفريق ده بس. مبيعات الفريق من شيت الباك أوفيس'+(when?' · آخر نشر '+esc(when):'')+'</p>'+(R.length?'<div class="tlk"><div><small>New Active</small><b>'+sm(o=>o.na.size)+'</b></div><div><small>New On hold</small><b>'+sm(o=>o.nh.size)+'</b></div><div><small>Active بوينت</small><b>'+sm(o=>o.Ap)+'</b></div></div>'+T(['المندوبة','New Active','New On hold','New Reject','Active خط','Active بوينت'],L.map(o=>[esc(o.n),o.na.size,o.nh.size,o.nr.size,o.A,o.Ap])):'<div class="cm">مفيش مبيعات منشورة لفريقك لسه. الباك أوفيس بينشرها بعد رفع الشيت.</div>')+'</div>';
-box.insertAdjacentHTML('afterbegin',h)}
+box.innerHTML=h}
 {const _d=tsDraw;tsDraw=function(){_d();tsMgrBlock()}}
 function tlHome(){const T=[['s','📊 مبيعات فريقي'],['r','📨 طلبات فريقي'],['d','📥 تسجيلات فريقي'],['c','💰 Commission الفريق']];
 el('gmv').innerHTML='<div class="qbar"><span>👔 '+esc(TL.m)+'</span><button class="qx" id="gmh">🏠 الرئيسية</button></div><div class="tb" id="tl_t">'+T.map(t=>'<button data-t="'+t[0]+'"'+(TL.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div><div id="tl_b"></div>';el('gmh').onclick=home;
@@ -4684,6 +4695,8 @@ html body #vsv #tsvt button{padding:16px 6px 12px!important;font-size:14px!impor
 body[style*="--nwh"] #insfab{bottom:calc(var(--nwh,0px) + 14px + env(safe-area-inset-bottom,0px))!important}
 
 #intro .wstars,.wstars{display:none!important}
+
+#tsvt button:nth-child(3){grid-column:1/-1}
 </style><script id="dkjs">
 (function(){
 const T4=[['gs0','📈','Sales','أدوات السيلز'],['gts','📞','Telesales',''],['gpf','📁','Portfolio','🔒'],['go','🟧','Orange Business',''],['tl','👔','Team Leader','🔒'],['bo','📊','Back-office','🔒']];
