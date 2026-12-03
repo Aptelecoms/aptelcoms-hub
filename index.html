@@ -1171,12 +1171,19 @@ if(weeklyMode){headUp();puRender()}
 el('qsc').textContent=weeklyMode?scTxt():'الدرجة: '+sc+' / '+(qi+1);
 if(weeklyMode&&wr.length>=3){el('fb').innerHTML='<p class="game-danger">💥 3 أخطاء! التحدي على وشك الانتهاء…</p>';setTimeout(failWeekly,950);return}
 el('fb').innerHTML='<button class="nx" id="nx">'+(qi===qs.length-1?'شوف النتيجة':'التالي')+'</button>';el('nx').onclick=()=>{qi++;qv()}}
-function chips(){el('chips').innerHTML=cs().map(c=>'<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>').join('')+(sec==='ob'?'<button class="chip" data-cp="1" style="border-color:var(--or);color:var(--or);font-weight:800">⚔️ قارن مع المنافس</button>':'')}
-function draw(){const q=N(el('q').value.trim());const r=D.filter(d=>(d.g||'ob')===sec&&(cat==='الكل'||d.c===cat)&&(!q||d.x.includes(q)));
+const CIC={'Tariff':'📋','Documents':'📄','Tele Sales':'📞','Sales':'💼','New':'✨','Cases and Situations':'🧩','Roaming':'🌍'};
+const gview=()=>cat==='الكل'&&!el('q').value.trim()&&cs().length>2;
+function chips(){const ch=el('chips');if(gview()){ch.style.display='none';return}ch.style.display='';
+if(cat!=='الكل'&&cs().length>2){ch.innerHTML='<button class="chip" data-c="الكل">→ كل الأقسام</button><button class="chip on" data-c="'+cat+'">'+(CIC[cat]||'')+' '+cat+'</button>';return}
+ch.innerHTML=cs().map(c=>'<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>').join('')+(sec==='ob'?'<button class="chip" data-cp="1" style="border-color:var(--or);color:var(--or);font-weight:800">⚔️ قارن مع المنافس</button>':'')}
+function draw(){const q=N(el('q').value.trim());
+if(gview()){const cn={};D.filter(d=>(d.g||'ob')===sec).forEach(d=>cn[d.c]=(cn[d.c]||0)+1);
+el('list').innerHTML='<div class="ctg">'+cs().filter(c=>c!=='الكل').map(c=>'<div class="xtile" data-c="'+c+'"><div class="xic">'+(CIC[c]||'📁')+'</div><h4>'+(c||'أخرى')+'</h4><small>'+cn[c]+' موضوع</small></div>').join('')+(sec==='ob'?'<div class="xtile" data-cp="1"><div class="xic">⚔️</div><h4>قارن مع المنافس</h4><small>Vodafone · e& · WE</small></div>':'')+'</div>';return}
+const r=D.filter(d=>(d.g||'ob')===sec&&(cat==='الكل'||d.c===cat)&&(!q||d.x.includes(q)));
 el('list').innerHTML=r.length?r.map(d=>'<div class="card'+(q&&r.length<3?' open':'')+'"><div class="hd"><div><b>'+d.t+'</b><small>'+d.s+'</small></div><span class="ar">◀</span></div><div class="bd">'+d.b+'</div></div>').join(''):'<div class="none">مفيش نتائج مطابقة. جرّب كلمة تانية.</div>'}
 el('chips').onclick=e=>{if(e.target.dataset.cp){openCp();return}if(e.target.dataset.c){cat=e.target.dataset.c;chips();draw()}};
-el('list').onclick=e=>{const h=e.target.closest('.hd');if(h)h.parentNode.classList.toggle('open')};
-el('q').oninput=draw;chips();draw();el('introimg').src=document.querySelector('.lg').src;el('go').onclick=()=>openS('ob');el('gs').onclick=()=>openS('ss');el('gc').onclick=openCm;el('gb').onclick=openBill;el('gv').onclick=()=>openVs();el('gt').onclick=()=>openVs('t');el('gst').onclick=openSt;
+el('list').onclick=e=>{const t=e.target.closest('.xtile');if(t&&el('list').contains(t)){if(t.dataset.cp){openCp();return}cat=t.dataset.c;chips();draw();scrollTo(0,0);return}const h=e.target.closest('.hd');if(h)h.parentNode.classList.toggle('open')};
+el('q').oninput=()=>{chips();draw()};chips();draw();el('introimg').src=document.querySelector('.lg').src;el('go').onclick=()=>openS('ob');el('gs').onclick=()=>openS('ss');el('gc').onclick=openCm;el('gb').onclick=openBill;el('gv').onclick=()=>openVs();el('gt').onclick=()=>openVs('t');el('gst').onclick=openSt;
 el('gts').onclick=openTs;el('gpf').onclick=()=>openPf();
 el('hm').onclick=home;
 el('dk').onclick=()=>el('dlg').classList.remove('on');
@@ -1639,6 +1646,35 @@ return drZip([
 {n:'xl/worksheets/sheet1.xml',d:sheet},
 {n:'xl/worksheets/_rels/sheet1.xml.rels',d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/table" Target="../tables/table1.xml"/></Relationships>'},
 {n:'xl/tables/table1.xml',d:table},{n:'xl/styles.xml',d:styles},{n:'xl/sharedStrings.xml',d:sst}])}
+function drBuildMulti(groups,label){const SS=[],SI={},si=t=>{t=String(t==null?'':t);if(!(t in SI)){SI[t]=SS.length;SS.push(t)}return SI[t]};let cnt=0;
+const cs=(ref,t,st)=>{if(t==null||t==='')return '<c r="'+ref+'" s="'+st+'"/>';cnt++;return '<c r="'+ref+'" s="'+st+'" t="s"><v>'+si(t)+'</v></c>'};
+const mk=(rows,sales,k)=>{const n=rows.length,last=4+n,C='ABCDEFGHIJKL',ds=rows.map(r=>r.d).sort(),rng=ds.length?drFmt(ds[0])+' – '+drFmt(ds[ds.length-1]):'';
+let sd='<row r="1" ht="28" customHeight="1">'+cs('A1','Daily Report',1)+'</row>'+
+'<row r="2">'+cs('A2','Sales: '+sales+'   |   Period: '+label+(rng?' ('+rng+')':'')+'   |   Entries: '+n,2)+'</row><row r="3"/>'+
+'<row r="4" ht="24" customHeight="1">'+DR_H.map((h,i)=>cs(C[i]+'4',h,3)).join('')+'</row>';
+rows.forEach((r,i)=>{const R=5+i,b=i%2?1:0,v=[r.ac,r.an,r.co,r.cp,r.mb,r.ar,null,r.wy,r.fb,r.sn,null,r.ft];
+const st=[[4,5],[10,11],[6,7],[6,7],[10,11],[6,7],[8,9],[4,5],[6,7],[6,7],[8,9],[4,5]];
+sd+='<row r="'+R+'">'+v.map((x,k)=>{const ref=C[k]+R,s2=st[k][b];if(k===6||k===10){const q=drSerial(k===6?r.d:r.fd);return q==null?'<c r="'+ref+'" s="'+s2+'"/>':'<c r="'+ref+'" s="'+s2+'"><v>'+q+'</v></c>'}return cs(ref,x,s2)}).join('')+'</row>'});
+const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:L'+last+'"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="13" customWidth="1"/><col min="2" max="2" width="18" customWidth="1"/><col min="3" max="3" width="30" customWidth="1"/><col min="4" max="4" width="22" customWidth="1"/><col min="5" max="5" width="16" customWidth="1"/><col min="6" max="6" width="20" customWidth="1"/><col min="7" max="7" width="13" customWidth="1"/><col min="8" max="8" width="9" customWidth="1"/><col min="9" max="9" width="52" customWidth="1"/><col min="10" max="10" width="20" customWidth="1"/><col min="11" max="11" width="16" customWidth="1"/><col min="12" max="12" width="14" customWidth="1"/></cols><sheetData>'+sd+'</sheetData><mergeCells count="2"><mergeCell ref="A1:L1"/><mergeCell ref="A2:L2"/></mergeCells><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/><tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>';
+const table='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="'+k+'" name="DailyReport'+k+'" displayName="DailyReport'+k+'" ref="A4:L'+last+'" totalsRowShown="0"><autoFilter ref="A4:L'+last+'"/><tableColumns count="12">'+DR_H.map((h,i)=>'<tableColumn id="'+(i+1)+'" name="'+drX(h)+'"/>').join('')+'</tableColumns><tableStyleInfo name="TableStyleLight1" showFirstColumn="0" showLastColumn="0" showRowStripes="0" showColumnStripes="0"/></table>';
+return {sheet:sheet,table:table}};
+const parts=groups.map((g,k)=>mk(g.rows,g.sales,k+1));
+const fn='<font><sz val="10"/><name val="Arial"/></font>',bd='<border><left style="thin"><color rgb="FFD9D9D9"/></left><right style="thin"><color rgb="FFD9D9D9"/></right><top style="thin"><color rgb="FFD9D9D9"/></top><bottom style="thin"><color rgb="FFD9D9D9"/></bottom><diagonal/></border>';
+const xf=(nf,f,fi,b,al)=>'<xf numFmtId="'+nf+'" fontId="'+f+'" fillId="'+fi+'" borderId="'+b+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"'+(al?' applyAlignment="1"><alignment '+al+'/></xf>':'/>');
+const T='vertical="top" wrapText="1"',TC='horizontal="center" vertical="top" wrapText="1"';
+const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="4">'+fn+'<font><b/><sz val="16"/><color rgb="FFFF6600"/><name val="Arial"/></font><font><i/><sz val="10"/><color rgb="FF595959"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFF6600"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF3EA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+bd+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">'+
+xf(0,0,0,0)+xf(0,1,0,0,'vertical="center"')+xf(0,2,0,0,'vertical="center"')+xf(0,3,2,1,'horizontal="center" vertical="center" wrapText="1"')+
+xf(0,0,0,1,TC)+xf(0,0,3,1,TC)+xf(0,0,0,1,T)+xf(0,0,3,1,T)+xf(164,0,0,1,TC)+xf(164,0,3,1,TC)+xf(49,0,0,1,'horizontal="left" vertical="top"')+xf(49,0,3,1,'horizontal="left" vertical="top"')+
+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+const sst='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="'+(cnt)+'" uniqueCount="'+SS.length+'">'+SS.map(t=>'<si><t xml:space="preserve">'+drX(t)+'</t></si>').join('')+'</sst>';
+const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N=groups.length,nm=groups.map((g,k)=>String(g.name||'Sheet'+(k+1)).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31));
+const files=[{n:'[Content_Types].xml',d:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+groups.map((g,k)=>'<Override PartName="/xl/worksheets/sheet'+(k+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/tables/table'+(k+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>').join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>'},
+{n:'_rels/.rels',d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+{n:'xl/workbook.xml',d:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets>'+nm.map((x,k)=>'<sheet name="'+drX(x)+'" sheetId="'+(k+1)+'" r:id="rId'+(k+1)+'"/>').join('')+'</sheets></workbook>'},
+{n:'xl/_rels/workbook.xml.rels',d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+groups.map((g,k)=>'<Relationship Id="rId'+(k+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(k+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(N+1)+'" Type="'+R+'/styles" Target="styles.xml"/><Relationship Id="rId'+(N+2)+'" Type="'+R+'/sharedStrings" Target="sharedStrings.xml"/></Relationships>'},
+{n:'xl/styles.xml',d:styles},{n:'xl/sharedStrings.xml',d:sst}];
+parts.forEach((p,k)=>{files.push({n:'xl/worksheets/sheet'+(k+1)+'.xml',d:p.sheet},{n:'xl/worksheets/_rels/sheet'+(k+1)+'.xml.rels',d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/table" Target="../tables/table'+(k+1)+'.xml"/></Relationships>'},{n:'xl/tables/table'+(k+1)+'.xml',d:p.table})});
+return drZip(files)}
 async function drExport(){const m=el('drxm'),rows=drRows().slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
 if(!rows.length){m.textContent='مفيش تسجيلات في الفترة دي عشان تتصدّر.';return}
 let sales='';try{sales=(el('drs').value||localStorage.getItem(DR_N)||'').trim()}catch(e){}if(!sales)sales=rows[rows.length-1].sn||'';
@@ -1880,7 +1916,11 @@ const P=tsPer(rows),d=tsSum(rows,P.day[0],P.day[1]),m=tsSum(rows,P.month[0],P.mo
 function tsUI(){const pn=TS.pane==='k'?'k':(TS.pane==='m'&&TS.mgr)?'m':'d';el('vsp').innerHTML='<div class="vtabs'+(TS.mgr?' t3':'')+'" id="tsvt"><button type="button" data-p="d" class="'+(pn==='d'?'on':'')+'"><i>📊</i>Dashboard</button><button type="button" data-p="k" class="'+(pn==='k'?'on':'')+'"><i>📞</i>TELE SALES SKILL</button>'+(TS.mgr?'<button type="button" data-p="m" class="'+(pn==='m'?'on':'')+'"><i>💰</i>مبيعات التيلي سيلز</button>':'')+'</div><div id="tspd" style="display:'+(pn==='d'?'block':'none')+'"><div id="dshv"><div class="cm" id="tsm" style="margin:10px 0"></div><div id="tsb"></div><div id="tsup"></div></div></div><div id="tspk" style="display:'+(pn==='k'?'block':'none')+'">'+tsSkillsHtml()+'</div><div id="tspm" style="display:'+(pn==='m'?'block':'none')+'"></div>';
 document.querySelectorAll('#tsvt button').forEach(b=>b.onclick=()=>{TS.pane=b.dataset.p;tsUI()});
 tsDraw();if(TS.mgr)tsUpUI();else tsMgrBtn();tsLoad()}
-function tsSkillsHtml(){return D.filter(d=>d.g==='ts').map(d=>'<details class="qz" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">'+d.t+(d.s?'<small style="display:block;font-weight:600;color:var(--mut)">'+d.s+'</small>':'')+'</summary><div style="margin-top:10px">'+d.b+'</div></details>').join('')||'<div class="qz"><div class="cm">لسه مفيش محتوى.</div></div>'}
+function tsSkillsHtml(){const L=D.filter(d=>d.g==='ts');if(!L.length)return '<div class="qz"><div class="cm">لسه مفيش محتوى.</div></div>';
+return '<div class="ctg" style="padding:12px 0">'+L.map((d,i)=>'<div class="xtile" data-tsk="'+i+'"><div class="xic">'+(/تليفون|مكالم|call/i.test(d.t)?'📞':'📘')+'</div><h4>'+d.t+'</h4>'+(d.s?'<small>'+d.s+'</small>':'')+'</div>').join('')+'</div>'}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tsk]'),bk=e.target.closest('#tskbk'),box=el('tspk');if(!box)return;
+if(t&&box.contains(t)){const d=D.filter(x=>x.g==='ts')[+t.dataset.tsk];if(!d)return;box.innerHTML='<button class="qx cbk" id="tskbk" type="button" style="margin:0 0 10px">→ رجوع</button><div class="qz"><h3 style="margin:0 0 8px;font-size:16px">'+d.t+'</h3>'+d.b+'</div>';scrollTo(0,0)}
+else if(bk){box.innerHTML=tsSkillsHtml()}});
 function tsMgrBtn(){const h=el('tsup');if(!h)return;h.innerHTML='<div style="margin-top:14px"><button class="qx" id="tsmb" type="button" style="width:100%">👩‍💼 مديرة تيلي سيلز؟ ادخلي بالكود</button></div>';el('tsmb').onclick=()=>{const d=document.createElement('div');d.className='tsg';d.innerHTML='<div class="tsgb"></div>';document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};tsMgrGate(d,()=>{TS.pane='m';vsTab('s')})}}
 function tsDraw(){const box=el('tsb'),mm=el('tsm');if(!box)return;const rows=tsRows();mm.textContent=TS.err?('⚠️ '+TS.err+(rows.length?' (الأرقام المعروضة من آخر تحميل)':'')):(TS.busy&&!rows.length?'⏳ جاري تحميل الأرقام…':'');
 if(!rows.length){box.innerHTML='<div class="qz"><div class="cm">لسه مفيش أرقام تيلي سيلز. مديرة التيلي سيلز بترفع الإكسيل اليومي من الزرار اللي تحت.</div></div>';return}
@@ -4575,10 +4615,21 @@ const L=[...by.values()].sort((a,b)=>(b.na.size+b.nh.size)-(a.na.size+a.nh.size)
 const h='<div class="qz" style="margin-bottom:10px"><h3 style="margin:0 0 4px">👩‍💼 فريق '+esc(TS.mgr)+' · '+team.length+' مندوبة</h3><p class="cm" style="margin:0 0 8px">الأرقام تحت للفريق ده بس · New Accounts بس (عدد العملاء الجداد). من شيت الباك أوفيس'+(when?' · آخر نشر '+esc(when):'')+'</p>'+(R.length?'<div class="tlk"><div><small>New Active</small><b>'+sm(o=>o.na.size)+'</b></div><div><small>New On hold</small><b>'+sm(o=>o.nh.size)+'</b></div><div><small>New Reject</small><b>'+sm(o=>o.nr.size)+'</b></div></div>'+T(['المندوبة','New Active','New On hold','New Reject'],L.map(o=>[esc(o.n),o.na.size,o.nh.size,o.nr.size])):'<div class="cm">مفيش مبيعات منشورة لفريقك لسه. الباك أوفيس بينشرها بعد رفع الشيت.</div>')+'</div>';
 box.innerHTML=h}
 {const _d=tsDraw;tsDraw=function(){_d();tsMgrBlock()}}
-function tlHome(){const T=[['s','📊 مبيعات فريقي'],['r','📨 طلبات فريقي'],['d','📥 تسجيلات فريقي'],['c','💰 Commission الفريق']];
+function tlHome(){const T=[['s','📊 مبيعات فريقي'],['r','📨 طلبات فريقي'],['d','📥 تسجيلات فريقي'],['c','💰 Commission الفريق']];if(String(TL.m).trim()==='ياسمين جلال')T.push(['x','📦 تسجيلات تيم الدلتا']);
 el('gmv').innerHTML='<div class="qbar"><span>👔 '+esc(TL.m)+'</span><button class="qx" id="gmh">🏠 الرئيسية</button></div><div class="tb" id="tl_t">'+T.map(t=>'<button data-t="'+t[0]+'"'+(TL.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div><div id="tl_b"></div>';el('gmh').onclick=home;
-document.querySelectorAll('#tl_t button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='d'){TL.tab='d';tlGoDl();return}if(t==='c'){tlGoCm();return}TL.tab=t;tlHome()});
-if(TL.tab==='s')tlSales();else tlReqs()}
+document.querySelectorAll('#tl_t button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='x'){TL.tab='x';tlHome();return}if(t==='d'){TL.tab='d';tlGoDl();return}if(t==='c'){tlGoCm();return}TL.tab=t;tlHome()});
+if(TL.tab==='s')tlSales();else if(TL.tab==='x')tlDelta();else tlReqs()}
+let TLD_P='month';
+function tlDelta(){const h=el('tl_b');if(!h)return;
+h.innerHTML='<div class="qz"><h3 style="margin:0 0 6px">📦 تسجيلات تيم الدلتا</h3><p class="cm" style="margin:0 0 8px">ملف إكسيل واحد فيه 5 تابات، تاب لكل تيم ليدر في الدلتا بتسجيلات فريقه التفصيلية.</p><div class="vtabs" id="tld_p"><button data-p="today"'+(TLD_P==='today'?' class="on"':'')+'>Today</button><button data-p="week"'+(TLD_P==='week'?' class="on"':'')+'>Last 7 days</button><button data-p="month"'+(TLD_P==='month'?' class="on"':'')+'>This month</button></div><div id="tld_m" class="pe"></div><button class="nx" id="tld_go" style="width:100%">⬇️ حمّل التقرير</button></div>';
+document.querySelectorAll('#tld_p button').forEach(b=>b.onclick=()=>{TLD_P=b.dataset.p;tlDelta()});
+el('tld_go').onclick=async()=>{const m=el('tld_m'),b=el('tld_go');m.style.color='';m.textContent='⏳ جاري تجميع التسجيلات...';b.disabled=true;
+try{const j=await drApi({action:'dr_delta',manager:TL.m,code:TL.c,from:mgFrom(TLD_P)});
+if(!j||!j.ok){m.textContent=j&&j.error==='bad_manager'?'التقرير ده متاح لياسمين فقط.':j&&j.error==='bad_code'?'الكود غلط.':j&&j.error==='locked'?'اتقفل مؤقتًا بسبب محاولات كتيرة. جرّب بعد شوية.':'تعذّر التحميل. اتأكد إنك نشرت النسخة الجديدة من كود Apps Script.';b.disabled=false;return}
+const lab={today:'Today',week:'Last 7 days',month:'This month'}[TLD_P],G=(j.groups||[]).map(g=>({name:g.m,sales:g.m,rows:(g.entries||[]).map(x=>Object.assign({},x)).sort((a,c)=>String(a.sn||'').localeCompare(String(c.sn||''))||(a.ts||0)-(c.ts||0))}));
+const tot=G.reduce((x,g)=>x+g.rows.length,0);
+const blob=drBuildMulti(G,lab),name='Delta_Full_Report_'+TLD_P+'_'+drToday()+'.xlsx',a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+m.style.color='#1a7f37';m.textContent='✅ اتحمّل: '+name+' ('+tot+' تسجيل: '+G.map(g=>g.name+' '+g.rows.length).join(' · ')+')'}catch(e){m.textContent=brCatch?brCatch(e):'تعذّر الاتصال.'}b.disabled=false}}
 function tlGoDl(){document.body.classList.remove('gmx');document.body.classList.add('vsx');el('gmv').innerHTML='';VS_BK='';VS_PL='';VS_ST='';VS_PRE=null;VS_T='g';vsShell();vsTab('g');scrollTo(0,0)}
 function tlGoCm(){document.body.classList.remove('gmx');el('gmv').innerHTML='';document.body.classList.add('cmx');cmCalc='sales';cmTLUnlocked=true;cmT='c';cmLast=null;cmChooseMode('tl');scrollTo(0,0)}
 function tlSales(){const d=TL.sales||{},R=(d.recs||[]).map(a=>({s:a[0],st:a[1],pt:+a[2]||0,ln:+a[3]||0,nw:a[4],cu:a[5],fb:a[6],mg:a[7]})),h=el('tl_b');
@@ -4700,13 +4751,18 @@ body[style*="--nwh"] #insfab{bottom:calc(var(--nwh,0px) + 14px + env(safe-area-i
 #tsvt.t3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none!important;gap:8px}#tsvt.t3 button{padding:14px 4px 10px!important;font-size:12.5px!important}#tsvt.t3 button i{width:48px;height:48px;font-size:24px}
 
 #socv .xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
-#socv .xtile{position:relative;aspect-ratio:1/1;min-height:150px;box-sizing:border-box;cursor:pointer;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 88%,#ff6600));border:3px solid #ff6600;border-radius:22px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;box-shadow:0 0 18px rgba(255,102,0,.35);transition:transform .2s,box-shadow .2s;overflow:hidden}
-#socv .xtile:hover{transform:translateY(-4px);box-shadow:0 0 30px rgba(255,102,0,.8)}
-#socv .xtile .xic{width:56px;height:56px;border-radius:50%;background:rgba(255,102,0,.14);display:flex;align-items:center;justify-content:center;font-size:30px}
-#socv .xtile h4{margin:2px 0 0;font-size:14px;line-height:1.25;max-height:2.6em;overflow:hidden;color:var(--tx)}
-#socv .xtile small{color:var(--mut);font-size:11px}
-#socv .xtile .xft{display:flex;gap:8px;font-size:11px;color:var(--mut)}
-#socv .xtile .xnw{position:absolute;top:8px;inset-inline-start:8px;background:#ff6600;color:#fff;font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px}
+body .xtile{position:relative;aspect-ratio:1/1;min-height:150px;box-sizing:border-box;cursor:pointer;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 88%,#ff6600));border:3px solid #ff6600;border-radius:22px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;box-shadow:0 0 18px rgba(255,102,0,.35);transition:transform .2s,box-shadow .2s;overflow:hidden}
+body .xtile:hover{transform:translateY(-4px);box-shadow:0 0 30px rgba(255,102,0,.8)}
+body .xtile .xic{width:56px;height:56px;border-radius:50%;background:rgba(255,102,0,.14);display:flex;align-items:center;justify-content:center;font-size:30px}
+body .xtile h4{margin:2px 0 0;font-size:14px;line-height:1.25;max-height:2.6em;overflow:hidden;color:var(--tx)}
+body .xtile small{color:var(--mut);font-size:11px}
+body .xtile .xft{display:flex;gap:8px;font-size:11px;color:var(--mut)}
+body .xtile .xnw{position:absolute;top:8px;inset-inline-start:8px;background:#ff6600;color:#fff;font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px}
+
+.ctg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 14px}
+.ctg .xtile h4{font-size:15px}
+.ctg .xtile .xic{font-size:30px}
+.cbk{margin:10px 14px 0}
 </style><script id="dkjs">
 (function(){
 const T4=[['gs0','📈','Sales','أدوات السيلز'],['gts','📞','Telesales',''],['gpf','📁','Portfolio','🔒'],['go','🟧','Orange Business',''],['tl','👔','Team Leader','🔒'],['bo','📊','Back-office','🔒']];
