@@ -4655,10 +4655,57 @@ const L=[...by.values()].sort((a,b)=>(b.na.size+b.nh.size)-(a.na.size+a.nh.size)
 const h='<div class="qz" style="margin-bottom:10px"><h3 style="margin:0 0 4px">👩‍💼 فريق '+esc(TS.mgr)+' · '+team.length+' مندوبة</h3><p class="cm" style="margin:0 0 8px">الأرقام تحت للفريق ده بس · New Accounts بس (عدد العملاء الجداد). من شيت الباك أوفيس'+(when?' · آخر نشر '+esc(when):'')+'</p>'+(R.length?'<div class="tlk"><div><small>New Active</small><b>'+sm(o=>o.na.size)+'</b></div><div><small>New On hold</small><b>'+sm(o=>o.nh.size)+'</b></div><div><small>New Reject</small><b>'+sm(o=>o.nr.size)+'</b></div></div>'+T(['المندوبة','New Active','New On hold','New Reject'],L.map(o=>[esc(o.n),o.na.size,o.nh.size,o.nr.size])):'<div class="cm">مفيش مبيعات منشورة لفريقك لسه. الباك أوفيس بينشرها بعد رفع الشيت.</div>')+'</div>';
 box.innerHTML=h}
 {const _d=tsDraw;tsDraw=function(){_d();tsMgrBlock()}}
-function tlHome(){const T=[['s','📊 مبيعات فريقي'],['r','📨 طلبات فريقي'],['d','📥 تسجيلات فريقي'],['c','💰 Commission الفريق'],['p','🎯 خطة الشهر']];if(String(TL.m).trim()==='ياسمين جلال')T.push(['x','📦 تسجيلات تيم الدلتا']);else if(String(TL.m).trim()==='محمد ابو السعود')T.push(['x','📦 تسجيلات تيم القاهرة']);
+function tlHome(){const T=[['s','📊 مبيعات فريقي'],['r','📨 طلبات فريقي'],['d','📥 تسجيلات فريقي'],['c','💰 Commission الفريق'],['p','🎯 خطة الشهر'],['f','📊 تحليل الفيد باك']];if(String(TL.m).trim()==='ياسمين جلال')T.push(['x','📦 تسجيلات تيم الدلتا']);else if(String(TL.m).trim()==='محمد ابو السعود')T.push(['x','📦 تسجيلات تيم القاهرة']);
 el('gmv').innerHTML='<div class="qbar"><span>👔 '+esc(TL.m)+'</span><button class="qx" id="gmh">🏠 الرئيسية</button></div><div class="tb" id="tl_t">'+T.map(t=>'<button data-t="'+t[0]+'"'+(TL.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div><div id="tl_b"></div>';el('gmh').onclick=home;
 document.querySelectorAll('#tl_t button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='x'){TL.tab='x';tlHome();return}if(t==='d'){TL.tab='d';tlGoDl();return}if(t==='c'){tlGoCm();return}TL.tab=t;tlHome()});
-if(TL.tab==='s')tlSales();else if(TL.tab==='x')tlDelta();else if(TL.tab==='p')tlPlan();else tlReqs()}
+if(TL.tab==='s')tlSales();else if(TL.tab==='x')tlDelta();else if(TL.tab==='p')tlPlan();else if(TL.tab==='f')tlFb();else tlReqs()}
+/* ---- Team Leader feedback analysis ---- */
+const FB_O=['int','cb','no','noans','nodm','notax','comp','exist','net','unk'];
+const FB_L={int:['🔥','مهتم / محتاج متابعة','#1a7f37'],cb:['🕑','هيفكر / وقت تاني / واتس','#e8a317'],no:['🙅','مش مهتم / مش محتاج','#d64545'],noans:['📵','لم يرد / مغلق / كنسل','#8a8f98'],nodm:['👤','صاحب القرار مش موجود','#7b61c9'],notax:['🧾','مفيش بطاقة ضريبية','#b0733a'],comp:['🏁','متعاقد مع منافس','#3b82c4'],exist:['✅','عميل معانا أصلاً','#2a9d8f'],net:['📶','شبكة أورانج ضعيفة','#6b7280'],unk:['❓','غير مصنف','#999']};
+const FB_R=[['noans',['(?:^|\\s)لا ?(?:ي|بي|ت)?رد(?:\\s|$)','لا ?ير\\.','(?:^|\\s)لا برد(?:\\s|$)','مردش','مغلق','غير متاح(?! بطاقه)','خارج الخدمه','غير موجود بالخدمه','(?:بي)?كنسل','قفل(?:ت)? ?(?:ال)?مكالمه','فتح المكالمه','بدون رد','دون رد']],
+['nodm',['صاحب المكان مش موجود','مسافر','غير متواجد','المدير المسوول','رقم (?:خدمه العملاء|فرع)','مش المفوض','رقم المفوض','هيشوف ابنه','(?:^|\\s)ف+ي? عزا','هيخلي حد','في ميتنج','غير موجود','سافر','قفل النشاط','في حد (?:رد|بيتابع)']],
+['int',['(?:^|\\s)مهتم(?! ب?اورانج)(?! حاليا)(?:\\s|$)','محتاجه? زياره','محتاج التفاصيل','محتاج يحول','هيحول','تشغيل u control','ارسال السجل']],
+['cb',['هيفكر','هيشوف','هتشوف','وقت تاني','واتس','متابعه','اكلمه','هكلمك|هيكلمني|هيتواصل|هيرد|هترد|تبقي ترد|هرن|يرجع','هروحله','ساعتين','طلب التواصل','هبلغ الاداره|هتبلغ الاداره|هيقول للاداره|يبلغ الاداره','ارن عليه','مشغول']],
+['exist',['مشترك معانا','متعاقد (?:معانا|اورانج|اورنج)','معاه (?:خطوط )?(?:شريكات|اورانج)','عميل معانا','تعاقدين? ?معانا']],
+['notax',['بطاقه ضريب','ضرييب','سجل التجاري']],
+['net',['شبكه? (?:اورانج )?(?:ضعيفه|وحشه|مش كويسه)','شبكه.*(?:ضعيفه|وحشه)','معندوش شبكه']],
+['comp',['فودافون|اتصالات|(?:^|\\s)وي(?:\\s|$)|(?:^|\\s)we(?:\\s|$)']],
+['no',['ZNI','ZNN','مش (?:مجمع|معاه)','مستكفي','صرف نظر','مش عاجب','بلوك','جرب','بيتعاقد افراد']]].map(r=>[r[0],r[1].map(p=>new RegExp(p))]);
+function fbNorm(s){s=String(s==null?'':s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/(.)\1{2,}/g,'$1').replace(/\s+/g,' ').trim();
+return (' '+s+' ').replace(/(?:مش|غير+)\s*مهتم[ه]?/g,' ZNI ').replace(/(?:مش|غير+)\s*محتاج[ه]?/g,' ZNN ').replace(/(?:مش|غير)\s*عاوز[ه]?/g,' ZNN ').replace(/\s+/g,' ')}
+function fbCls(t){const n=fbNorm(t);for(const r of FB_R)for(const p of r[1])if(p.test(n))return r[0];return 'unk'}
+const TLF={p:'week',s:'',rows:null,busy:false,err:''};
+function fbTel(m){m=String(m||'').replace(/\D/g,'');if(m.length===10&&m[0]==='1')m='0'+m;return m}
+function tlFb(){const h=el('tl_b');if(!h)return;
+const P={today:'Today',week:'Last 7 days',month:'This month'};
+h.innerHTML='<div class="qz"><h3 style="margin:0 0 6px">📊 تحليل الفيد باك</h3><p class="cm" style="margin:0 0 8px">تصنيف تلقائي لفيد باك تسجيلات فريقك، بغض النظر عن طريقة كتابته.</p><div class="vtabs" id="fb_p">'+Object.keys(P).map(k=>'<button data-p="'+k+'"'+(TLF.p===k?' class="on"':'')+'>'+P[k]+'</button>').join('')+'</div><div id="fb_m" class="pe"></div><div id="fb_r"></div></div>';
+document.querySelectorAll('#fb_p button').forEach(b=>b.onclick=()=>{TLF.p=b.dataset.p;TLF.rows=null;TLF.s='';tlFb()});
+if(TLF.rows){fbDraw();return}
+const m=el('fb_m');m.style.color='';m.textContent='⏳ جاري تحميل التسجيلات...';
+const p=TLF.p;
+drApi({action:'dr_team',manager:TL.m,code:TL.c,from:mgFrom(p)}).then(j=>{if(TLF.p!==p||!el('fb_m'))return;
+if(!j||!j.ok){m.textContent=j&&j.error==='bad_code'?'الكود غلط.':j&&j.error==='locked'?'اتقفل مؤقتًا بسبب محاولات كتيرة. جرّب بعد شوية.':'تعذّر التحميل.';return}
+TLF.rows=(j.entries||[]).filter(x=>x&&String(x.fb||'').trim()).map(x=>Object.assign({k:fbCls(x.fb)},x));m.textContent='';fbDraw()}).catch(()=>{if(el('fb_m'))el('fb_m').textContent='مفيش اتصال، جرّب تاني.'})}
+function fbFiltered(){return TLF.rows.filter(r=>!TLF.s||String(r.sn||'')===TLF.s)}
+function fbDraw(){const w=el('fb_r');if(!w)return;const all=TLF.rows,R=fbFiltered(),n=R.length;
+if(!all.length){w.innerHTML='<div class="cm" style="margin:10px 0">مفيش تسجيلات فيها فيد باك في الفترة دي.</div>';return}
+const names=[...new Set(all.map(r=>String(r.sn||'')).filter(Boolean))].sort(),cnt={};FB_O.forEach(k=>cnt[k]=0);R.forEach(r=>cnt[r.k]++);
+const pc=v=>n?Math.round(v*100/n):0;
+let H='<select id="fb_s" class="ni" style="margin:8px 0"><option value="">كل السيلز ('+all.length+')</option>'+names.map(s=>'<option value="'+esc(s)+'"'+(TLF.s===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select>';
+H+='<div class="cm" style="margin:0 0 8px">إجمالي التسجيلات: <b>'+n+'</b></div>';
+H+=FB_O.filter(k=>cnt[k]).map(k=>{const L=FB_L[k];return '<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:.92em"><span>'+L[0]+' '+L[1]+'</span><span>'+cnt[k]+' · '+pc(cnt[k])+'%</span></div><div style="height:9px;border-radius:6px;background:rgba(128,128,128,.18);overflow:hidden"><div style="height:100%;width:'+pc(cnt[k])+'%;background:'+L[2]+'"></div></div></div>'}).join('');
+const tbl=(rows,t)=>rows.length?'<h4 style="margin:16px 0 6px">'+t+' ('+rows.length+')</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85em"><tr style="text-align:right;opacity:.7"><th>السيلز</th><th>الشركة</th><th>الموبايل</th><th>المنطقة</th><th>الفيد باك</th><th>التاريخ</th></tr>'+rows.map(r=>{const tel=fbTel(r.mb);return '<tr style="border-top:1px solid rgba(128,128,128,.25);vertical-align:top"><td>'+esc(r.sn||'')+'</td><td>'+esc(r.co||'')+'</td><td dir="ltr">'+(tel?'<a href="tel:'+tel+'">'+tel+'</a>':'')+'</td><td>'+esc(r.ar||'')+'</td><td>'+esc(r.fb||'')+'</td><td>'+esc(drFmt(r.d))+'</td></tr>'}).join('')+'</table></div>':'';
+H+=tbl(R.filter(r=>r.k==='int'),'🔥 المهتمين — للمتابعة')+tbl(R.filter(r=>r.k==='cb'),'🕑 هيفكر / وقت تاني')+tbl(R.filter(r=>r.k==='unk'),'❓ غير مصنف — راجعها');
+if(!TLF.s&&names.length>1){H+='<h4 style="margin:16px 0 6px">👥 مقارنة السيلز</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85em"><tr style="text-align:right;opacity:.7"><th>السيلز</th><th>الإجمالي</th><th>🔥 مهتم</th><th>🕑 هيفكر</th><th>🙅 رفض</th><th>📵 مردّش</th></tr>'+names.map(s=>{const x=all.filter(r=>String(r.sn||'')===s),c=k=>x.filter(r=>r.k===k).length;return '<tr style="border-top:1px solid rgba(128,128,128,.25)"><td>'+esc(s)+'</td><td>'+x.length+'</td><td>'+c('int')+'</td><td>'+c('cb')+'</td><td>'+c('no')+'</td><td>'+c('noans')+'</td></tr>'}).join('')+'</table></div>'}
+H+='<button class="nx" id="fb_x" style="width:100%;margin-top:14px">⬇️ حمّل التحليل Excel</button>';
+w.innerHTML=H;el('fb_s').onchange=function(){TLF.s=this.value;fbDraw()};el('fb_x').onclick=fbXls}
+function fbXls(){try{const R=fbFiltered(),n=R.length,P={today:'Today',week:'Last 7 days',month:'This month'}[TLF.p];
+const sum=[['تحليل الفيد باك',TL.m],['الفترة',P],['السيلز',TLF.s||'الكل'],[],['التصنيف','العدد','النسبة %']];
+FB_O.forEach(k=>{const c=R.filter(r=>r.k===k).length;if(c)sum.push([FB_L[k][1],c,n?Math.round(c*1000/n)/10:0])});sum.push(['الإجمالي',n,100]);
+const H=['السيلز','الشركة','الموبايل','المنطقة','التصنيف','الفيد باك','التاريخ'],row=r=>[r.sn||'',r.co||'',fbTel(r.mb),r.ar||'',FB_L[r.k][1],r.fb||'',drFmt(r.d)];
+const wb=XLSX.utils.book_new(),add=(nm,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),nm);
+add('Summary',sum);add('Interested',[H].concat(R.filter(r=>r.k==='int').map(row)));add('Callback',[H].concat(R.filter(r=>r.k==='cb').map(row)));add('Unclassified',[H].concat(R.filter(r=>r.k==='unk').map(row)));add('All',[H].concat(R.map(row)));
+XLSX.writeFile(wb,'Feedback_Analysis_'+TLF.p+'_'+drToday()+'.xlsx')}catch(e){}}
 /* ---- Team Leader monthly plan ---- */
 const TLP={pm:'',ed:false};
 const TLP_AL={'احمد اسامه':'ahmed osama','محمد ابو السعود':'abu elseoud','نورهان بكر':'nourhan bakr','ملاك كامل':'malaak fahmy','اسلام عباس':'islam abbas'};
