@@ -1344,6 +1344,8 @@ pf:{g:()=>B().classList.contains('pfx')?(PF.v+'|'+(PF.v==='card'?PF.id:'')):null
 soc:{g:()=>B().classList.contains('sox')?SOCTAB:null,u:p=>{const t=document.querySelector('.stb span[data-t="'+p+'"]');if(t)t.click()}},
 game:{g:()=>B().classList.contains('sox')&&SOCTAB==='g'?(MEM.v==='list'?'list':'in'):null,u:()=>{const bk=['glb','memback','gback','memlist','glist'].map(x=>el(x)).find(x=>x&&x.offsetParent);if(bk)bk.click();else{try{memStop()}catch(e){}MEM.v='list';memDraw()}}},
 vs:{g:()=>B().classList.contains('vsx')?VS_T:null,u:p=>vsTab(p)},
+ts:{g:()=>B().classList.contains('vsx')&&VS_T==='s'&&TS.mgr?TS.pane:null,u:p=>{TS.pane=p;tsUI()}},
+tl:{g:()=>B().classList.contains('gmx')&&TL.m&&TL.sales?TL.tab:null,u:p=>{TL.tab=p;tlHome()}},
 cm:{g:()=>B().classList.contains('cmx')?cmMode+'|'+cmT+'|'+(cmLast?1:0):null,u:p=>{const a=p.split('|');cmMode=a[0];cmT=a[1];cmLast=null;cmUI()}},
 bo:{g:()=>B().classList.contains('gmx')?BO.top+BO.tab:null,u:p=>{BO.top=p[0];BO.tab=p.slice(1);boTop()}},
 cat:{g:()=>{const i=el('intro');return i&&i.classList.contains('hide')&&!CL.some(c=>B().classList.contains(c))&&typeof cat!=='undefined'?cat:null},u:p=>{cat=p;const q=el('q');if(q&&p==='الكل')q.value='';chips();draw()}}};
@@ -1353,6 +1355,8 @@ function sync(){if(busy)return;try{if(inner()){if(hc===0){hc=1;history.pushState
 try{new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});const i=el('intro');if(i)new MutationObserver(sync).observe(i,{attributes:true,attributeFilter:['class']})}catch(e){}
 document.addEventListener('click',()=>{[0,250,900].forEach(t=>setTimeout(check,t))},true);
 const back1=()=>{fwd=true;history.forward()};
+let bkQ=0;const bkInj=()=>{bkQ=0;if(B().classList.contains('qm'))return;document.querySelectorAll('.qbar').forEach(b=>{if(b.querySelector('.qbk'))return;const x=document.createElement('button');x.type='button';x.className='qx qbk';x.textContent='→ رجوع';x.onclick=e=>{e.stopPropagation();history.back()};b.insertBefore(x,b.firstChild)})};
+try{new MutationObserver(()=>{if(!bkQ)bkQ=requestAnimationFrame(bkInj)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 addEventListener('popstate',()=>{if(fwd){fwd=false;return}if(busy)return;try{
 if(!inner()){hc=0;NAV=[];return}
 const d=el('dlg');if(d&&d.classList.contains('on')){d.classList.remove('on');back1();return}
