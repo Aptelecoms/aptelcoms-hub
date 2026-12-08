@@ -2151,12 +2151,14 @@ let cmMode='sales',cmTLUnlocked=false,cmCalc='sales';
 function openCm(){cmSE=false;document.body.classList.add('cmx');el('intro').classList.add('hide');cmMode='sales';cmCalc='sales';cmTLUnlocked=false;cmT='c';cmLast=null;cmUI();scrollTo(0,0)}
 function cmReset(){CV.t='';CV.l='';CV.p='';CV.q='';CV.tm=false;CV.qm=false;CV.lm=false;CV.pm=false;CV.d=String(autoD())}
 function cmNz(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim()}
-function cmSame(a,b){a=cmNz(a);b=cmNz(b);if(!a||!b)return false;if(a===b)return true;const ta=a.split(' '),tb=b.split(' ');if(ta.length>1&&tb.length>1&&ta[0]===tb[0]&&(ta[1]===tb[1]||ta[1][0]===tb[1][0]&&Math.min(ta[1].length,tb[1].length)<2))return true;return (a.length>=4&&b.length>=4)&&(a.indexOf(b)===0||b.indexOf(a)===0)}
+function cmSame(a,b){a=cmNz(a);b=cmNz(b);if(!a||!b)return false;if(a===b)return true;const tk=s=>s.split(' ').map(w=>w.length>3&&w.indexOf('ال')===0?w.slice(2):w).filter(Boolean),ta=tk(a),tb=tk(b),sm=ta.length<=tb.length?ta:tb,lg=ta.length<=tb.length?tb:ta;
+if(sm.length>=2&&sm.every(w=>lg.some(x=>x===w||(w.length>=4&&x.length>=4&&(x.indexOf(w)===0||w.indexOf(x)===0)))))return true;
+if(ta.length>1&&tb.length>1&&ta[0]===tb[0]&&(ta[1]===tb[1]||ta[1][0]===tb[1][0]&&Math.min(ta[1].length,tb[1].length)<2))return true;return (a.length>=4&&b.length>=4)&&(a.indexOf(b)===0||b.indexOf(a)===0)}
 function cmSold(pre){if(!(TL.m&&TL.sales&&TL.sales.recs))return null;const R=TL.sales.recs.filter(a=>!a[7]).map(a=>({s:String(a[0]),st:a[1],pt:+a[2]||0,ln:+a[3]||0}));if(!R.length)return null;
 const A=R.filter(x=>x.st==='A'),sum=L=>({l:L.reduce((a,x)=>a+x.ln,0),p:L.reduce((a,x)=>a+x.pt,0)});
 const same=cmSame;
 if(cmMode==='tl'){if(pre&&!same(pre.n,TL.m))return null;const r=sum(A);return Object.assign(r,{n:TL.m,team:1})}
-if(!pre)return null;const names=[...new Set(R.map(x=>x.s))],hit=names.filter(n=>same(n,pre.n));if(!hit.length)return {none:1,n:pre.n};const r=sum(A.filter(x=>hit.indexOf(x.s)>=0));return Object.assign(r,{n:hit[0]})}
+if(!pre)return null;const names=[...new Set(R.map(x=>x.s))];let hit=names.filter(n=>cmNz(n)===cmNz(pre.n));if(!hit.length)hit=names.filter(n=>same(n,pre.n));if(!hit.length)return {none:1,n:pre.n};const r=sum(A.filter(x=>hit.indexOf(x.s)>=0));return Object.assign(r,{n:hit[0]})}
 function cmPre(){const r=cmPre0();if(r||cmMode!=='tl'||!TL.m)return r;for(const br of ['c','d']){const t=(TG_D[br]||[]).find(x=>cmSame(x[0],TL.m));if(t)return {n:t[0],l:t[1],p:t[2]}}return null}
 function cmPre0(){let s=null;try{s=JSON.parse(localStorage.getItem('tg_sel')||'null')}catch(e){}if(!s||!s.k)return null;const a=String(s.k).split(':');if(a.length<2)return null;const t=(TG_D[s.br||'c']||[])[+a[0]];if(!t)return null;if(a[1]==='t')return cmMode==='tl'?{n:t[0],l:t[1],p:t[2]}:null;const m=t[4][+a[1]];return m&&cmMode!=='tl'?{n:m[0],l:m[1],p:m[2]}:null}
 const TG={sel:'',br:'c'};
