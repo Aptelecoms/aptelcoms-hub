@@ -4834,7 +4834,9 @@ const FB_R=[['noans',['(?:^|\\s)لا ?(?:ي|بي|ت)?رد(?:\\s|$)','لا ?ير\
 function fbNorm(s){s=String(s==null?'':s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/(.)\1{2,}/g,'$1').replace(/\s+/g,' ').trim();
 return (' '+s+' ').replace(/(?:مش|غير+)\s*مهتم[ه]?/g,' ZNI ').replace(/(?:مش|غير+)\s*محتاج[ه]?/g,' ZNN ').replace(/(?:مش|غير)\s*عاوز[ه]?/g,' ZNN ').replace(/\s+/g,' ')}
 function fbCls(t){const n=fbNorm(t);for(const r of FB_R)for(const p of r[1])if(p.test(n))return r[0];return 'unk'}
-const TLF={p:'week',s:'',rows:null,busy:false,err:''};
+const TLF={p:'week',s:'',t:'',tm:'',g:[],rows:null,busy:false,err:''};
+function fbCoord(){const m=String(TL.m).trim();return m==='ياسمين جلال'?'d':m==='محمد ابو السعود'?'c':''}
+function fbBase(){return (TLF.t&&fbCoord())?TLF.rows.filter(r=>String(r.mg||'')===TLF.t):TLF.rows}
 function fbTel(m){m=String(m||'').replace(/\D/g,'');if(m.length===10&&m[0]==='1')m='0'+m;return m}
 function tlFb(){const h=el('tl_b');if(!h)return;
 const P={today:'Today',week:'Last 7 days',month:'This month'};
@@ -4843,9 +4845,10 @@ document.querySelectorAll('#fb_p button').forEach(b=>b.onclick=()=>{TLF.p=b.data
 if(TLF.rows){fbDraw();return}
 const m=el('fb_m');m.style.color='';m.textContent='⏳ جاري تحميل التسجيلات...';
 const p=TLF.p;
-drApi({action:'dr_team',manager:TL.m,code:TL.c,from:mgFrom(p)}).then(j=>{if(TLF.p!==p||!el('fb_m'))return;
+const co=fbCoord();if(TLF.tm!==TL.m){TLF.tm=TL.m;TLF.t=co?TL.m:'';TLF.s=''}
+(co?drApi({action:'dr_delta',branch:co,manager:TL.m,code:TL.c,from:mgFrom(p)}):drApi({action:'dr_team',manager:TL.m,code:TL.c,from:mgFrom(p)})).then(j=>{if(TLF.p!==p||!el('fb_m'))return;
 if(!j||!j.ok){m.textContent=j&&j.error==='bad_code'?'الكود غلط.':j&&j.error==='locked'?'اتقفل مؤقتًا بسبب محاولات كتيرة. جرّب بعد شوية.':'تعذّر التحميل.';return}
-TLF.rows=(j.entries||[]).filter(x=>x&&String(x.fb||'').trim()).map(x=>Object.assign({k:fbCls(x.fb)},x));m.textContent='';fbDraw()}).catch(()=>{if(el('fb_m'))el('fb_m').textContent='مفيش اتصال، جرّب تاني.'})}
+TLF.g=co?(j.groups||[]).map(g=>g.m):[];const ents=co?(j.groups||[]).reduce((a,g)=>a.concat((g.entries||[]).map(e=>Object.assign({},e,{mg:g.m}))),[]):(j.entries||[]);TLF.rows=ents.filter(x=>x&&String(x.fb||'').trim()).map(x=>Object.assign({k:fbCls(x.fb)},x));m.textContent='';fbDraw()}).catch(()=>{if(el('fb_m'))el('fb_m').textContent='مفيش اتصال، جرّب تاني.'})}
 function fbHrs(R){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',hour12:false}),H={};let tot=0,no=0;
 R.forEach(r=>{if(String(r.wy||'Call')!=='Call'||!(+r.ts>0))return;let hr=parseInt(f.format(new Date(+r.ts)),10);if(isNaN(hr))return;if(hr===24)hr=0;const o=H[hr]||(H[hr]={h:hr,n:0,a:0});o.n++;tot++;if(r.k==='noans'){no++}else o.a++});
 if(!tot)return '<div class="cm" style="margin:14px 0 4px">⏰ أنسب وقت للاتصال: مفيش وقت مسجل للمكالمات في الفترة دي.</div>';
@@ -4856,23 +4859,26 @@ s+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">'+best.map((
 s+='<div class="cm" style="margin:0 0 6px">🔔 أكتر ساعة فيها ناس ردّوا (بالعدد): <b>'+lab(most.h)+'</b> ('+most.a+' رد)</div>';
 s+=L.map(o=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85em"><span style="width:92px;flex:none">'+lab(o.h)+'</span><div style="flex:1;height:14px;border-radius:7px;background:rgba(128,128,128,.18);overflow:hidden;display:flex"><div style="width:'+Math.round(o.a*100/mx)+'%;background:#1a7f37"></div><div style="width:'+Math.round((o.n-o.a)*100/mx)+'%;background:#8a8f98"></div></div><span style="width:78px;flex:none;text-align:left" dir="ltr">'+o.a+'/'+o.n+' · '+rate(o)+'%</span></div>').join('');
 s+='<div class="cm" style="margin:6px 0 0">🟩 ردّوا · ⬜ لم يردّوا'+(ok.length?'':' · العينة صغيرة (أقل من 5 مكالمات في الساعة)')+'</div>';return s}
-function fbFiltered(){return TLF.rows.filter(r=>!TLF.s||String(r.sn||'')===TLF.s)}
-function fbDraw(){const w=el('fb_r');if(!w)return;const all=TLF.rows,R=fbFiltered(),n=R.length;
-if(!all.length){w.innerHTML='<div class="cm" style="margin:10px 0">مفيش تسجيلات فيها فيد باك في الفترة دي.</div>';return}
+function fbFiltered(){return fbBase().filter(r=>!TLF.s||String(r.sn||'')===TLF.s)}
+function fbDraw(){const w=el('fb_r');if(!w)return;const all=fbBase(),R=fbFiltered(),n=R.length;
+const co=fbCoord(),tsel=co?'<select id="fb_t" class="ni" style="margin:8px 0"><option value=""'+(TLF.t?'':' selected')+'>كل تيمات '+(co==='c'?'القاهرة':'الدلتا')+' ('+TLF.rows.length+')</option>'+TLF.g.map(g=>'<option value="'+esc(g)+'"'+(TLF.t===g?' selected':'')+'>'+(g===TL.m?'👔 فريقي · ':'')+esc(g)+' ('+TLF.rows.filter(r=>String(r.mg||'')===g).length+')</option>').join('')+'</select>':'';
+const bindT=()=>{const t=el('fb_t');if(t)t.onchange=function(){TLF.t=this.value;TLF.s='';fbDraw()}};
+if(!all.length){w.innerHTML=tsel+'<div class="cm" style="margin:10px 0">مفيش تسجيلات فيها فيد باك في الفترة دي'+(TLF.t?' للتيم ده':'')+'.</div>';bindT();return}
 const names=[...new Set(all.map(r=>String(r.sn||'')).filter(Boolean))].sort(),cnt={};FB_O.forEach(k=>cnt[k]=0);R.forEach(r=>cnt[r.k]++);
 const pc=v=>n?Math.round(v*100/n):0;
-let H='<select id="fb_s" class="ni" style="margin:8px 0"><option value="">كل السيلز ('+all.length+')</option>'+names.map(s=>'<option value="'+esc(s)+'"'+(TLF.s===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select>';
+let H=tsel+'<select id="fb_s" class="ni" style="margin:8px 0"><option value="">كل السيلز ('+all.length+')</option>'+names.map(s=>'<option value="'+esc(s)+'"'+(TLF.s===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select>';
 H+='<div class="cm" style="margin:0 0 8px">إجمالي التسجيلات: <b>'+n+'</b></div>';
 H+=FB_O.filter(k=>cnt[k]).map(k=>{const L=FB_L[k];return '<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:.92em"><span>'+L[0]+' '+L[1]+'</span><span>'+cnt[k]+' · '+pc(cnt[k])+'%</span></div><div style="height:9px;border-radius:6px;background:rgba(128,128,128,.18);overflow:hidden"><div style="height:100%;width:'+pc(cnt[k])+'%;background:'+L[2]+'"></div></div></div>'}).join('');
 const tbl=(rows,t)=>rows.length?'<h4 style="margin:16px 0 6px">'+t+' ('+rows.length+')</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85em"><tr style="text-align:right;opacity:.7"><th>السيلز</th><th>الشركة</th><th>الموبايل</th><th>المنطقة</th><th>الفيد باك</th><th>التاريخ</th></tr>'+rows.map(r=>{const tel=fbTel(r.mb);return '<tr style="border-top:1px solid rgba(128,128,128,.25);vertical-align:top"><td>'+esc(r.sn||'')+'</td><td>'+esc(r.co||'')+'</td><td dir="ltr">'+(tel?'<a href="tel:'+tel+'">'+tel+'</a>':'')+'</td><td>'+esc(r.ar||'')+'</td><td>'+esc(r.fb||'')+'</td><td>'+esc(drFmt(r.d))+'</td></tr>'}).join('')+'</table></div>':'';
 H+=fbHrs(R);H+=tbl(R.filter(r=>r.k==='int'),'🔥 المهتمين — للمتابعة')+tbl(R.filter(r=>r.k==='cb'),'🕑 هيفكر / وقت تاني')+tbl(R.filter(r=>r.k==='unk'),'❓ غير مصنف — راجعها');
 if(!TLF.s&&names.length>1){H+='<h4 style="margin:16px 0 6px">👥 مقارنة السيلز</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85em"><tr style="text-align:right;opacity:.7"><th>السيلز</th><th>الإجمالي</th><th>🔥 مهتم</th><th>🕑 هيفكر</th><th>🙅 رفض</th><th>📵 مردّش</th></tr>'+names.map(s=>{const x=all.filter(r=>String(r.sn||'')===s),c=k=>x.filter(r=>r.k===k).length;return '<tr style="border-top:1px solid rgba(128,128,128,.25)"><td>'+esc(s)+'</td><td>'+x.length+'</td><td>'+c('int')+'</td><td>'+c('cb')+'</td><td>'+c('no')+'</td><td>'+c('noans')+'</td></tr>'}).join('')+'</table></div>'}
+if(co&&!TLF.t&&TLF.g.length>1){H+='<h4 style="margin:16px 0 6px">👔 مقارنة التيمات</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85em"><tr style="text-align:right;opacity:.7"><th>التيم ليدر</th><th>الإجمالي</th><th>🔥 مهتم</th><th>🕑 هيفكر</th><th>🙅 رفض</th><th>📵 مردّش</th></tr>'+TLF.g.map(g=>{const x=all.filter(r=>String(r.mg||'')===g),c=k=>x.filter(r=>r.k===k).length;return '<tr style="border-top:1px solid rgba(128,128,128,.25)"><td>'+esc(g)+'</td><td>'+x.length+'</td><td>'+c('int')+'</td><td>'+c('cb')+'</td><td>'+c('no')+'</td><td>'+c('noans')+'</td></tr>'}).join('')+'</table></div>'}
 H+='<button class="nx" id="fb_x" style="width:100%;margin-top:14px">⬇️ حمّل التحليل Excel</button>';
-w.innerHTML=H;el('fb_s').onchange=function(){TLF.s=this.value;fbDraw()};el('fb_x').onclick=fbXls}
+w.innerHTML=H;bindT();el('fb_s').onchange=function(){TLF.s=this.value;fbDraw()};el('fb_x').onclick=fbXls}
 function fbXls(){try{const R=fbFiltered(),n=R.length,P={today:'Today',week:'Last 7 days',month:'This month'}[TLF.p];
-const sum=[['تحليل الفيد باك',TL.m],['الفترة',P],['السيلز',TLF.s||'الكل'],[],['التصنيف','العدد','النسبة %']];
+const sum=[['تحليل الفيد باك',TL.m],['الفترة',P],['التيم',fbCoord()?(TLF.t||'الكل'):TL.m],['السيلز',TLF.s||'الكل'],[],['التصنيف','العدد','النسبة %']];
 FB_O.forEach(k=>{const c=R.filter(r=>r.k===k).length;if(c)sum.push([FB_L[k][1],c,n?Math.round(c*1000/n)/10:0])});sum.push(['الإجمالي',n,100]);
-const H=['السيلز','الشركة','الموبايل','المنطقة','التصنيف','الفيد باك','التاريخ'],row=r=>[r.sn||'',r.co||'',fbTel(r.mb),r.ar||'',FB_L[r.k][1],r.fb||'',drFmt(r.d)];
+const H=['التيم','السيلز','الشركة','الموبايل','المنطقة','التصنيف','الفيد باك','التاريخ'],row=r=>[r.mg||TL.m,r.sn||'',r.co||'',fbTel(r.mb),r.ar||'',FB_L[r.k][1],r.fb||'',drFmt(r.d)];
 const wb=XLSX.utils.book_new(),add=(nm,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),nm);
 add('Summary',sum);add('Interested',[H].concat(R.filter(r=>r.k==='int').map(row)));add('Callback',[H].concat(R.filter(r=>r.k==='cb').map(row)));add('Unclassified',[H].concat(R.filter(r=>r.k==='unk').map(row)));add('All',[H].concat(R.map(row)));
 XLSX.writeFile(wb,'Feedback_Analysis_'+TLF.p+'_'+drToday()+'.xlsx')}catch(e){}}
