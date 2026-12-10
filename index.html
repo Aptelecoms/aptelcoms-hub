@@ -1614,8 +1614,63 @@ let VS_LL=null,VS_Z=17;
 let VS_T='f',VS_BK='';
 function openVs(t){VS_BK='';VS_PL='';VS_ST='';VS_PRE=null;VS_T=t==='t'?'t':t==='d'?'d':'r';document.body.classList.add('vsx');el('intro').classList.add('hide');vsShell();scrollTo(0,0)}
 function openTs(){tsGate(openTs0)} function openTs0(){TS.pane='d';VS_BK='';VS_PL='';VS_ST='';VS_PRE=null;VS_T='s';document.body.classList.add('vsx');el('intro').classList.add('hide');vsShell();scrollTo(0,0)}
+
+/* ===== خريطة الدلتا ===== */
+const DM_P=[['الغربية',[['طنطا',30.789,31.000],['المحلة الكبرى',30.970,31.166],['كفر الزيات',30.826,30.815],['زفتى',30.715,31.240],['السنطة',30.752,30.943],['بسيون',30.934,30.828],['قطور',30.964,30.961],['سمنود',30.960,31.241]]],
+['الدقهلية',[['المنصورة',31.037,31.381],['ميت غمر',30.717,31.258],['دكرنس',31.087,31.600],['أجا',30.913,31.287],['السنبلاوين',30.876,31.468],['المطرية',31.152,32.036],['بلقاس',31.226,31.368],['شربين',31.190,31.526],['طلخا',31.054,31.378],['منية النصر',31.130,31.350],['بني عبيد',30.960,31.600],['المنزلة',31.157,31.931],['الجمالية',31.300,31.850],['تمي الأمديد',30.990,31.430],['نبروه',31.120,31.310],['محلة دمنة',31.080,31.550],['ميت سلسيل',31.090,31.420],['الكردي',31.050,31.600]]],
+['كفر الشيخ',[['كفر الشيخ',31.111,30.940],['دسوق',31.134,30.649],['فوه',31.205,30.550],['مطوبس',31.310,30.570],['بلطيم',31.560,31.090],['الحامول',31.300,31.150],['بيلا',31.180,30.930],['الرياض',31.280,31.080],['سيدي سالم',31.310,30.990],['قلين',31.060,30.830],['البرلس',31.550,30.990]]],
+['المنوفية',[['شبين الكوم',30.553,31.011],['منوف',30.466,30.934],['أشمون',30.296,30.976],['السادات',30.370,30.540],['الباجور',30.430,31.040],['قويسنا',30.560,31.150],['بركة السبع',30.636,31.070],['تلا',30.690,30.950],['الشهداء',30.600,30.870]]],
+['البحيرة',[['دمنهور',31.034,30.469],['كفر الدوار',31.133,30.130],['رشيد',31.404,30.420],['إدكو',31.300,30.300],['أبو حمص',31.090,30.310],['الدلنجات',30.820,30.480],['المحمودية',31.180,30.520],['إيتاي البارود',30.880,30.670],['شبراخيت',31.020,30.680],['كوم حمادة',30.760,30.700],['حوش عيسى',30.920,30.420],['أبو المطامير',30.920,30.170],['وادي النطرون',30.400,30.350]]],
+['الشرقية',[['الزقازيق',30.587,31.502],['العاشر من رمضان',30.290,31.750],['بلبيس',30.420,31.560],['منيا القمح',30.510,31.350],['أبو كبير',30.730,31.670],['فاقوس',30.730,31.800],['الحسينية',30.870,31.930],['ههيا',30.670,31.600],['ديرب نجم',30.730,31.520],['كفر صقر',30.620,31.640],['أبو حماد',30.550,31.680],['مشتول السوق',30.520,31.370],['القرين',30.520,31.620],['الإبراهيمية',30.770,31.570],['صان الحجر',30.970,31.880],['الصالحية الجديدة',30.800,31.990]]],
+['القليوبية',[['بنها',30.466,31.185],['طوخ',30.353,31.201],['قليوب',30.180,31.206],['شبين القناطر',30.190,31.310],['الخانكة',30.190,31.360],['كفر شكر',30.550,31.260],['القناطر الخيرية',30.190,31.130],['الخصوص',30.170,31.260],['العبور',30.190,31.470]]],
+['دمياط',[['دمياط',31.417,31.814],['رأس البر',31.510,31.830],['فارسكور',31.330,31.720],['كفر سعد',31.430,31.670],['الزرقا',31.330,31.640],['دمياط الجديدة',31.450,31.700]]]];
+const DM=[];DM_P.forEach(g=>g[1].forEach(x=>DM.push({n:x[0],g:g[0],la:x[1],lo:x[2]})));
+let DM_F={},DM_O=null,DM_D=null,DM_G='all',DM_Q='';
+function dmEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dmNorm(s){return String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+function dmKm(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),q=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function dmEst(km){const road=km*1.3,min=Math.round((road/55*60+8)/5)*5,fare=Math.max(10,Math.round(road*0.6/5)*5);return{road:Math.round(road),min:min,fare:fare}}
+function dmTime(m){if(m<60)return m+' دقيقة';const h=Math.floor(m/60),r=m%60;return (h===1?'ساعة':h===2?'ساعتين':h+' ساعات')+(r?' و'+r+' دقيقة':'')}
+function dmKey(a,b){return [a,b].sort().join('|')}
+function dmNear(la,lo){let b=null,bd=1e9;DM.forEach(x=>{const d=dmKm(la,lo,x.la,x.lo);if(d<bd){bd=d;b=x}});return{p:b,d:bd}}
+function dmLoad(){try{DM_F=JSON.parse(localStorage.getItem('dm_fares')||'{}')||{}}catch(e){DM_F={}}
+try{drApi({action:'dm_all'}).then(r=>{if(r&&r.ok&&r.fares){DM_F=r.fares;try{localStorage.setItem('dm_fares',JSON.stringify(DM_F))}catch(e){}if(el('dmres'))dmRes()}}).catch(()=>{})}catch(e){}}
+function dmGps(){const s=el('dmst');if(!navigator.geolocation){if(s)s.textContent='الموقع مش متاح على الجهاز ده — اختار نقطة البداية يدوي.';return}
+if(s)s.textContent='⏳ بحدد موقعك...';
+navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,n=dmNear(la,lo);DM_O={la:la,lo:lo,gps:1,near:n.p.n,nd:n.d};if(s)s.textContent='📍 موقعك: الأقرب '+n.p.n+(n.d>1?' (حوالي '+Math.round(n.d)+' كم)':'');const sel=el('dmfrom');if(sel)sel.value=n.p.n;dmRes()},
+()=>{if(s)s.textContent='مقدرتش أحدد موقعك (اسمح بالموقع من المتصفح) — اختار نقطة البداية يدوي.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function dmUI(){const gs=['all'].concat(DM_P.map(g=>g[0]));
+el('vsp').innerHTML='<div class="qz"><h3 style="margin-top:0">🗺️ خريطة الدلتا</h3><p class="cm" style="margin:0 0 8px">ابحث عن المكان اللي رايحه وهيظهرلك المدة وسعر المواصلات <b>تقريباً</b> من موقعك.</p>'+
+'<button class="nx" id="dmgps" style="width:100%;margin-top:0">📍 حدد موقعي</button><div id="dmst" class="cm" style="margin:8px 0;min-height:18px"></div>'+
+'<label>من (لو الموقع مش شغال)</label><select class="ni" id="dmfrom"><option value="">— موقعي الحالي —</option>'+DM.map(x=>'<option>'+x.n+'</option>').join('')+'</select>'+
+'<label>رايح فين؟</label><input class="ni" id="dmq" placeholder="اكتب اسم المدينة أو المركز" autocomplete="off">'+
+'<div class="vch" id="dmg" style="margin-top:8px"></div><div id="dml" style="margin-top:8px"></div></div><div id="dmres"></div>';
+el('dmgps').onclick=dmGps;el('dmq').oninput=e=>{DM_Q=e.target.value;dmList()};
+el('dmfrom').onchange=e=>{const v=e.target.value;if(!v){DM_O=null;dmGps();return}const x=DM.find(z=>z.n===v);DM_O={la:x.la,lo:x.lo,gps:0,near:x.n,nd:0};el('dmst').textContent='نقطة البداية: '+x.n;dmRes()};
+dmGrp();dmList();dmLoad();if(!DM_O)dmGps();else{el('dmfrom').value=DM_O.near;dmRes()}}
+function dmGrp(){const b=el('dmg');if(!b)return;b.innerHTML=['all'].concat(DM_P.map(g=>g[0])).map(g=>'<button type="button" class="vc'+(DM_G===g?' on':'')+'" data-g="'+g+'">'+(g==='all'?'الكل':g)+'</button>').join('');b.querySelectorAll('button').forEach(x=>x.onclick=()=>{DM_G=x.dataset.g;dmGrp();dmList()})}
+function dmList(){const q=dmNorm(DM_Q),L=DM.filter(x=>(DM_G==='all'||x.g===DM_G)&&(!q||dmNorm(x.n).indexOf(q)>=0||dmNorm(x.g).indexOf(q)>=0));
+const b=el('dml');if(!b)return;b.innerHTML=L.length?L.map(x=>'<button type="button" class="qx dmb'+(DM_D&&DM_D.n===x.n?' on':'')+'" data-n="'+dmEsc(x.n)+'" style="margin:3px">'+dmEsc(x.n)+' <small style="opacity:.6">'+dmEsc(x.g)+'</small></button>').join(''):'<div class="cm">مفيش نتيجة — جرّب اسم تاني.</div>';
+b.querySelectorAll('.dmb').forEach(x=>x.onclick=()=>{DM_D=DM.find(z=>z.n===x.dataset.n);dmList();dmRes();const r=el('dmres');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})})}
+function dmRes(){const r=el('dmres');if(!r)return;if(!DM_D){r.innerHTML='';return}
+if(!DM_O){r.innerHTML='<div class="qz"><b>'+dmEsc(DM_D.n)+'</b><p class="cm">حدد موقعك أو اختار نقطة البداية الأول عشان أحسبلك.</p></div>';return}
+const km=dmKm(DM_O.la,DM_O.lo,DM_D.la,DM_D.lo),e=dmEst(km),key=dmKey(DM_O.near,DM_D.n),ov0=DM_F[key],ov=ov0&&ov0.f>0?ov0:null,same=DM_O.near===DM_D.n&&km<3,fare=ov?ov.f:e.fare,
+nm=(function(){try{return localStorage.getItem('dm_by')||''}catch(x){return ''}})();
+const dir='https://www.google.com/maps/dir/?api=1&origin='+DM_O.la.toFixed(5)+','+DM_O.lo.toFixed(5)+'&destination='+DM_D.la+','+DM_D.lo+'&travelmode=driving';
+r.innerHTML='<div class="qz"><h3 style="margin-top:0">🚌 '+(DM_O.gps?'من موقعك (قرب '+dmEsc(DM_O.near)+')':'من '+dmEsc(DM_O.near))+' ← '+dmEsc(DM_D.n)+'</h3>'+
+(same?'<p class="cm">إنت قريب جداً من المكان ده.</p>':'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin:10px 0"><div class="qz" style="margin:0"><div style="font-size:22px">⏱️</div><b>'+dmTime(e.min)+'</b><div class="cm">المدة تقريباً</div></div><div class="qz" style="margin:0"><div style="font-size:22px">💵</div><b>'+fare+' ج</b><div class="cm">'+(ov?'سعر محدّث':'تقديري')+'</div></div><div class="qz" style="margin:0"><div style="font-size:22px">📏</div><b>'+e.road+' كم</b><div class="cm">المسافة تقريباً</div></div></div>')+
+(ov?'<p class="cm" style="margin:0 0 6px">✅ السعر ده حدّثه '+dmEsc(ov.by)+(ov.t?' يوم '+new Date(ov.t).toLocaleDateString('ar-EG'):'')+'</p>':'<p class="cm" style="margin:0 0 6px">⚠️ الأرقام تقديرية (حسب المسافة) — لو عارف السعر الحقيقي حدّثه تحت وهيظهر لكل الزمايل.</p>')+
+(ov0&&ov0.c?'<div class="qz" style="margin:0 0 8px;border-color:#ff6600"><b>🔔 تنبيه من '+dmEsc(ov0.by)+':</b><div style="margin-top:4px">'+dmEsc(ov0.c)+'</div></div>':'')+'<div class="vrow"><input class="ni" id="dmfare" type="number" min="1" max="2000" inputmode="numeric" placeholder="السعر الحقيقي (ج)" value="'+(ov?ov.f:'')+'"><input class="ni" id="dmby" placeholder="اسمك" value="'+dmEsc(nm)+'"></div><textarea class="ni" id="dmcm" rows="2" maxlength="200" placeholder="كومنت / تنبيه للزمايل (اختياري) — مثلاً: الطريق واقف، أو الأجرة زادت" style="margin-top:8px;width:100%;box-sizing:border-box;font-family:inherit">'+dmEsc(ov0&&ov0.c||'')+'</textarea>'+
+'<div class="vrow" style="margin-top:8px"><button class="nx" id="dmsave" style="flex:1">💾 حدّث السعر</button><a class="qx" href="'+dir+'" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;padding:12px 8px">🧭 افتح الاتجاهات</a></div><div id="dmmsg" class="cm" style="margin-top:6px"></div></div>';
+el('dmsave').onclick=()=>dmSave(key)}
+async function dmSave(key){const raw=el('dmfare').value.trim(),f=raw?Math.round(Number(raw)):0,cm=el('dmcm').value.trim().slice(0,200),by=el('dmby').value.trim(),m=el('dmmsg');
+if(raw&&!(f>=1&&f<=2000)){m.textContent='اكتب سعر صحيح (من 1 لـ 2000).';return}if(!raw&&!cm){m.textContent='اكتب سعر أو كومنت.';return}if(!by){m.textContent='اكتب اسمك.';return}
+try{localStorage.setItem('dm_by',by)}catch(e){}
+m.textContent='⏳ بحفظ...';
+try{const r=await drApi({action:'dm_set',key:key,from:DM_O.near,to:DM_D.n,fare:f,by:by,c:cm});if(r&&r.ok){const o0=DM_F[key]||{};DM_F[key]={f:f||o0.f||0,by:by,t:Date.now(),c:cm};try{localStorage.setItem('dm_fares',JSON.stringify(DM_F))}catch(e){}dmRes();const mm=el('dmmsg');if(mm)mm.textContent='✅ اتحفظ وهيظهر لكل الزمايل.'}else m.textContent='❌ مقدرتش أحفظ'+(r&&r.error==='bad_auth'?' (سجّل دخول للموقع الأول)':'')+'.'}catch(e){m.textContent='❌ مفيش اتصال — جرّب تاني.'}}
+function openDm(){VS_BK='';VS_PL='';VS_ST='';VS_PRE=null;VS_T='m';document.body.classList.add('vsx');el('intro').classList.add('hide');vsShell();scrollTo(0,0)}
 function vsShell(){el('vsv').innerHTML='<div class="qbar"><span id="vst">📋 Reporting</span><span><button class="qx" id="vsbk" type="button" style="display:none">↩️ To Do</button> <button class="qx" id="vsh">🏠 الرئيسية</button></span></div><div id="vsp"></div>';el('vsh').onclick=home;el('vsbk').onclick=()=>vsTab('t');vsTab(VS_T)}
-function vsTab(t){VS_T=t;const vt=el('vst');if(vt)vt.textContent=t==='t'?'⏰ To Do List':t==='s'?'📞 Telesales':'📋 Reporting';const bk=el('vsbk');if(bk)bk.style.display=(VS_BK==='t'&&t==='r')?'':'none';document.body.classList.toggle('dshx',t==='d'||t==='s');if(t==='r'){DR_ED=null;DR_AC='New';DR_WY='Visit';drUI()}else if(t==='t')tdUI();else if(t==='d')dshUI();else if(t==='g')mgUI();else if(t==='s')tsUI();else vsUI()}
+function vsTab(t){VS_T=t;const vt=el('vst');if(vt)vt.textContent=t==='t'?'⏰ To Do List':t==='s'?'📞 Telesales':t==='m'?'🗺️ خريطة الدلتا':'📋 Reporting';const bk=el('vsbk');if(bk)bk.style.display=(VS_BK==='t'&&t==='r')?'':'none';document.body.classList.toggle('dshx',t==='d'||t==='s');if(t==='r'){DR_ED=null;DR_AC='New';DR_WY='Visit';drUI()}else if(t==='t')tdUI();else if(t==='d')dshUI();else if(t==='g')mgUI();else if(t==='s')tsUI();else if(t==='m')dmUI();else vsUI()}
 let VS_R=600,VS_PL='',VS_PRE=null,VS_CAT='all',VS_ST='';
 const VS_C=[['🔎','الكل','all'],['🏢','شركات ومكاتب','office'],['🏭','مصانع','factory'],['🏥','عيادات ومراكز طبية','health'],['🍽️','مطاعم وكافيهات','food'],['🛍️','محلات تجارية','shop'],['🏫','مدارس وحضانات','school'],['🏨','فنادق','hotel'],['🔧','ورش ومخازن','workshop'],['💊','صيدليات','pharmacy']];
 const VS_ZR={300:18,600:17,1000:16,2000:15,5000:13,10000:12,20000:11};
@@ -5095,8 +5150,8 @@ body .xtile .xnw{position:absolute;top:8px;inset-inline-start:8px;background:#ff
 </style><script id="dkjs">
 (function(){
 const T4=[['gs0','📈','Sales','أدوات السيلز'],['gts','📞','Telesales',''],['gpf','📁','Portfolio','🔒'],['go','🟧','Orange Business',''],['tl','👔','Team Leader','🔒'],['bo','📊','Back-office','🔒']];
-const SUB=[['gs','🎯','Sales Skills'],['gc','💰','Commission'],['gb','🧾','Bill'],['gv','📋','Reporting'],['gt','⏰','To Do List'],['se','📈','قيّم نفسك'],['sp','📋','خطة الشهر'],['req','📨','طلب للباك أوفيس']];
-function fire(id){if(id==='gv'){document.body.classList.remove('rpd');document.body.classList.add('rpr');openVs();return}if(id==='dsh'){document.body.classList.remove('rpr');document.body.classList.add('rpd');openVs('d');return}if(id==='se'||id==='sp'){openCm();cmSE=true;SE.top=id==='sp'?'p':'e';cmChooseMode('se');return}if(id==='tg'){openCm();cmChooseMode('tg');return}if(id==='req'){brPub();return}if(id==='tl'){openTL();return}if(id==='bo'){openGm();return}if(id==='soc'){openSoc();return}if(id==='qz'){document.querySelector('#pg .qzt').click();return}if(id==='gm'){openGames();return}const e=document.getElementById(id);if(e)e.click()}
+const SUB=[['gs','🎯','Sales Skills'],['gc','💰','Commission'],['gb','🧾','Bill'],['gv','📋','Reporting'],['gt','⏰','To Do List'],['se','📈','قيّم نفسك'],['sp','📋','خطة الشهر'],['req','📨','طلب للباك أوفيس'],['dmp','🗺️','خريطة الدلتا']];
+function fire(id){if(id==='gv'){document.body.classList.remove('rpd');document.body.classList.add('rpr');openVs();return}if(id==='dsh'){document.body.classList.remove('rpr');document.body.classList.add('rpd');openVs('d');return}if(id==='se'||id==='sp'){openCm();cmSE=true;SE.top=id==='sp'?'p':'e';cmChooseMode('se');return}if(id==='tg'){openCm();cmChooseMode('tg');return}if(id==='req'){brPub();return}if(id==='dmp'){openDm();return}if(id==='tl'){openTL();return}if(id==='bo'){openGm();return}if(id==='soc'){openSoc();return}if(id==='qz'){document.querySelector('#pg .qzt').click();return}if(id==='gm'){openGames();return}const e=document.getElementById(id);if(e)e.click()}
 let prev=null;
 function mk(){
  const qg=document.querySelector('#intro .hl>.qg');if(!qg||document.getElementById('dkq'))return;
