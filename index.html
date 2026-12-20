@@ -4863,7 +4863,8 @@ function tsLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=[];for(l
 function tsToks(n){return String(n||'').replace(/[^\w؀-ۿ ]/g,' ').split(/\s+/).filter(Boolean)}
 const TS_ENT=[];Object.keys(TS_TEAMS).forEach(m=>TS_TEAMS[m].forEach(n=>TS_ENT.push({m:m,n:n,k:tsToks(n).map(tsSk)})));
 const TS_MC={};
-function tsTeamOf(name){const raw=String(name||'');if(TS_MC[raw]!==undefined)return TS_MC[raw];const S=tsToks(raw).map(tsSk),res={m:'',n:'',approx:false};
+const TS_AL={'اماني':{m:'اسراء محمد',n:'amany abdellatif',approx:false}};
+function tsTeamOf(name){const raw=String(name||'');const al=TS_AL[raw.trim().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')];if(al)return al;if(TS_MC[raw]!==undefined)return TS_MC[raw];const S=tsToks(raw).map(tsSk),res={m:'',n:'',approx:false};
 if(S.length){const eq=(a,b)=>a===b?2:(a.length>=4&&b.length>=4&&tsLev(a,b)<=1?1:0);const C=[];
 TS_ENT.forEach(e=>{const jn=S.join('');if(jn.length>=4&&jn===e.k.join('')){C.push({e:e,sc:2*e.k.length+1,full:true});return}if(S.length===1&&e.k.length>1){if(S[0]===e.k[0]&&S[0].length>=1)C.push({e:e,sc:1,full:false});return}let j=0,sc=0,ok=true;for(const k of e.k){let f=false;while(j<S.length){const q=eq(k,S[j]);j++;if(q){sc+=q;f=true;break}}if(!f){ok=false;break}}if(ok&&e.k[0].length&&(S.length>1||true))C.push({e:e,sc:sc,full:S.length===e.k.length&&sc===2*e.k.length})});
 if(C.length>1){const mx=Math.max(...C.map(c=>c.sc*10+(c.full?1:0)));const t=C.filter(c=>c.sc*10+(c.full?1:0)===mx);if(t.length===1)C.splice(0,C.length,t[0])}
